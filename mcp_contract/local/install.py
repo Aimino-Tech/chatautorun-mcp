@@ -1,0 +1,70 @@
+"""Install Chrome native host for current user; print OpenCode configuration."""
+import argparse,json,re,secrets,sys
+from pathlib import Path
+from .portable import default_runtime,init_runtime,config,write_private,host_lock
+from mcp_contract.adapter import ident
+from .identity import resolve_extension_id
+
+HOST="de.aimino.sb11_queue"
+REG=chr(92).join(("Software","Google","Chrome","NativeMessagingHosts",HOST))
+
+def register(manifest,config_dir,replace=False):
+    if sys.platform=="win32":
+        import winreg as w
+        for view in (w.KEY_WOW64_32KEY,w.KEY_WOW64_64KEY):
+            try:
+                with w.OpenKey(w.HKEY_CURRENT_USER,REG,0,w.KEY_READ|view) as key:
+                    old=w.QueryValueEx(key,None)[0]
+                if old!=str(manifest) and not replace:raise FileExistsError("existing Chrome native host; use --replace after disconnect")
+            except FileNotFoundError:pass
+        for view in (w.KEY_WOW64_32KEY,w.KEY_WOW64_64KEY):
+            with w.CreateKeyEx(w.HKEY_CURRENT_USER,REG,0,w.KEY_WRITE|view) as key:
+                w.SetValueEx(key,None,0,w.REG_SZ,str(manifest))
+    else:
+        config_dir.mkdir(parents=True,exist_ok=True)
+        target=config_dir/(HOST+".json")
+        if target.is_symlink():raise PermissionError("native manifest symlink not allowed")
+        if target.exists() and target.read_bytes()!=manifest.read_bytes() and not replace:
+            raise FileExistsError("existing Chrome native host; use --replace after disconnect")
+        target.write_bytes(manifest.read_bytes())
+
+def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",replace=False,launcher=None,opencode_v1=False,allow_custom_extension_id=False):
+    extension_id=resolve_extension_id(extension_id,allow_custom_extension_id)
+    runtime=runtime or default_runtime()
+    if not ident(actor):raise ValueError("invalid actor")
+    init_runtime(runtime)
+    origin="chrome-extension://"+extension_id+"/"
+    # Chrome runs the installed console executable directly. Custom Linux
+    # QA runtime uses a disposable launcher; Windows uses default runtime.
+    if launcher is None:
+        if runtime!=default_runtime():raise ValueError("custom runtime requires explicit test launcher")
+        launcher=Path(sys.executable).parent/("sb11-native.exe" if sys.platform=="win32" else "sb11-native")
+    if not launcher.is_file():raise FileNotFoundError("Install package with pip first")
+    with host_lock(runtime):
+        cf=runtime/"config.json"
+        if cf.exists():
+            old,_=config(runtime)
+            if (old["origin"],old["actor"])!=(origin,actor):
+                if not replace:raise FileExistsError("existing binding; disconnect and use --replace")
+                old={"origin":origin,"actor":actor,"key":secrets.token_hex(32)}
+        else:old={"origin":origin,"actor":actor,"key":secrets.token_hex(32)}
+        manifest=runtime/(HOST+".json")
+        write_private(manifest,json.dumps({"name":HOST,"description":"SB11 local queue bridge",
+            "path":str(launcher),"type":"stdio","allowed_origins":[origin]},indent=2).encode())
+        write_private(cf,json.dumps(old).encode())
+        register(manifest,config_dir or Path.home()/".config/google-chrome/NativeMessagingHosts",replace)
+    command=[str(Path(sys.executable).parent/("sb11-mcp.exe" if sys.platform=="win32" else "sb11-mcp")),"--runtime",str(runtime),"--actor",actor]
+    entry={"sb11":{"type":"local","command":command}}
+    print(json.dumps({"mcp":entry if opencode_v1 else {"servers":entry}},indent=2))
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--extension-id",help="Defaults to the stable ID pinned in the SB11 MCP dev.9 extension manifest.")
+    p.add_argument("--allow-custom-extension-id",action="store_true",help="Allow an intentionally different extension ID for a custom build.")
+    p.add_argument("--actor",default="local-owner")
+    p.add_argument("--replace",action="store_true")
+    p.add_argument("--opencode-v1",action="store_true",help="print OpenCode 1.x configuration")
+    p.add_argument("--config",type=Path,help="Linux Chrome NativeMessagingHosts directory")
+    a=p.parse_args()
+    install(a.extension_id,default_runtime(),a.config,a.actor,a.replace,opencode_v1=a.opencode_v1,allow_custom_extension_id=a.allow_custom_extension_id)
+if __name__=="__main__":main()

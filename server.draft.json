@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.aimino-tech/chatautorun-mcp",
+  "title": "ChatAutoRun MCP",
+  "description": "Send prompts to an authorized ChatGPT Web conversation and retrieve answers from a local agent.",
+  "repository": {
+    "url": "https://github.com/Aimino-Tech/chatautorun-mcp",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "sb11-local-mcp",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "uvx"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sb11-local-mcp"
+version = "0.2.0"
+description = "Send prompts to an authorized ChatGPT Web conversation and retrieve answers from a local agent."
+readme = "README.pypi.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["mcp==1.30.0", "pywin32==311; sys_platform == 'win32'"]
+
+[project.urls]
+Repository = "https://github.com/Aimino-Tech/chatautorun-mcp"
+
+[project.scripts]
+sb11-mcp = "mcp_contract.local.server:main"
+sb11-native = "mcp_contract.local.portable_host:main"
+sb11-install = "mcp_contract.local.install:main"
+sb11-check = "mcp_contract.local.check:main"
+
+[tool.setuptools.packages.find]
+include = ["mcp_contract*"]
+namespaces = true

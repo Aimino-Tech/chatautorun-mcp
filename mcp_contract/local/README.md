@@ -1,0 +1,43 @@
+# Windows and Linux setup
+
+ChatAutoRun MCP delegates prompts, tracks completion and retrieves the corresponding rendered assistant answers with a compatible MCP-enabled companion. A matching, qualified companion extension ZIP and platform-permission review are release prerequisites. The currently published browser extension is not a verified MCP companion.
+
+## Requirements
+
+Chrome 120+, Python 3.11+ (3.12 recommended), a local stdio MCP client, your own signed-in ChatGPT Web access and an active computer. Download the matching extension from the publisher's qualified release, verify its SHA-256 checksum, extract to a permanent directory and load unpacked in chrome://extensions with Developer mode enabled. Disable conflicting copies. Check its ID; the standard unpacked ID is dddpdehleflcpcdmecdoamdmkmgbkmhc.
+
+## Windows (PowerShell)
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\sb11-install.exe --opencode-v1
+```
+
+## Linux
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/sb11-install --opencode-v1
+```
+
+Run from the repository root. The installer registers the current-user native host and prints absolute executable paths and an OpenCode configuration. Merge the printed mcp.sb11 entry into the project opencode.json; preserve other settings. No administrator rights required. For another stdio client, use the printed executable and arguments in its configuration format.
+
+Open an existing saved ChatGPT conversation, refresh once after an extension upgrade, open the companion popup, and explicitly Allow control. Run opencode mcp list from the project and restart OpenCode.
+
+Try: **Use SB11 to send "Reply with MCP WORKS only" to the connected ChatGPT conversation and return its answer.** OpenCode should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
+
+Use sb11-check status (from the virtual environment) to confirm gateway_connected=true, the selected conversation_id and can_submit=true. Expect `response_capture_available=true` and `can_read_responses=true` with the matching companion. `provider_connected=false` is normal because the answer comes from visible DOM capture, not a provider API.
+
+## Troubleshooting
+
+- Host not found/forbidden: run sb11-check diagnose. Disconnect, then rerun sb11-install --opencode-v1 --replace for the standard ID.
+- Different trusted companion ID: independently verify the publisher and actual ID before explicitly using --extension-id ID --allow-custom-extension-id. No wildcard allowlist.
+- Chromium on Linux: pass --config with the actual absolute NativeMessagingHosts directory.
+- Disconnection, navigation, closure or restart: reapprove the exact saved tab. A grant does not automatically transfer to another conversation.
+- Timeout: reuse the original request ID and exact prompt to reconcile; never automatically resend a new request. Queued jobs may continue after disconnection.
+
+Completion-only tools are also available when no answer text is needed. To update the installed package from a newer source snapshot, use the same virtual environment and `python -m pip install --upgrade .`, then restart the MCP client. The stable extension ID avoids re-registration when unchanged.
+
+See [tool examples and uninstall](../../docs/usage.md), [security](../../SECURITY.md) and [release checks](../../docs/release.md).

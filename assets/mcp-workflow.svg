@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="810" viewBox="0 0 640 405" font-family="Arial, Helvetica, sans-serif">
+<title>ChatAutoRun MCP — Connect. Delegate. Collaborate.</title><desc>Example workflow diagram: OpenCode delegates a prompt through local MCP to a selected ChatGPT Web conversation, and receives the correlated rendered assistant answer. This is an illustration, not a live screenshot.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8F3FD"/><stop offset="1" stop-color="#EFEBFC"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#1265E7"/></marker><marker id="return" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#4776ED"/></marker></defs>
+<rect width="640" height="405" rx="14" fill="url(#bg)"/>
+<text x="320" y="39" text-anchor="middle" font-size="29" font-weight="700" fill="#16243A">Stop switching between AI tools.</text>
+<text x="320" y="64" text-anchor="middle" font-size="18" fill="#526278">Connect your agent to ChatGPT Web.</text>
+<rect x="26" y="80" width="286" height="33" rx="8" fill="#FFF"/><rect x="328" y="80" width="286" height="33" rx="8" fill="#FFF"/>
+<text x="169" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#1265E7">Up to 10 prompts per batch</text><text x="471" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#1265E7">Local · Explicit chat control</text>
+<rect x="26" y="125" width="252" height="222" rx="11" fill="#17243A"/>
+<rect x="38" y="136" width="228" height="22" rx="6" fill="#263951"/>
+<circle cx="49" cy="147" r="3" fill="#AFC2D9"/><circle cx="59" cy="147" r="3" fill="#AFC2D9"/><circle cx="69" cy="147" r="3" fill="#AFC2D9"/>
+<text x="152" y="151" text-anchor="middle" font-size="11" fill="#D3E5FD">OpenCode</text>
+<text x="39" y="181" font-size="17" font-weight="700" fill="#FFFFFF">Your AI agent</text>
+<text x="39" y="201" font-size="12" fill="#D3E5FD">Ask ChatGPT to review the plan.</text>
+<rect x="38" y="211" width="228" height="55" rx="7" fill="#263951"/>
+<text x="49" y="228" font-family="monospace" font-size="12" font-weight="700" fill="#9BC7FF">send_and_get_response</text>
+<text x="49" y="246" font-size="12" fill="#FFFFFF">Review this implementation</text><text x="49" y="259" font-size="12" fill="#FFFFFF">plan.</text>
+<rect x="38" y="287" width="228" height="47" rx="7" fill="#263951"/>
+<text x="49" y="304" font-size="11" fill="#D3E5FD">Returned assistant answer</text>
+<text x="49" y="321" font-size="12" font-weight="700" fill="#FFFFFF">Add a regression test.</text>
+<rect x="362" y="125" width="252" height="222" rx="11" fill="#FFFFFF" stroke="#DCE5F0"/>
+<rect x="374" y="136" width="228" height="22" rx="6" fill="#F1F4F8"/>
+<circle cx="385" cy="147" r="3" fill="#B5BFCC"/><circle cx="395" cy="147" r="3" fill="#B5BFCC"/><circle cx="405" cy="147" r="3" fill="#B5BFCC"/>
+<text x="497" y="151" text-anchor="middle" font-size="11" fill="#526278">chatgpt.com</text>
+<text x="375" y="181" font-size="17" font-weight="700" fill="#16243A">ChatGPT Web</text>
+<text x="375" y="201" font-size="12" fill="#526278">Authorized conversation</text>
+<rect x="374" y="211" width="228" height="55" rx="7" fill="#F1F4F8"/>
+<text x="385" y="230" font-size="11" font-weight="700" fill="#526278">User prompt</text>
+<text x="385" y="246" font-size="12" fill="#16243A">Review this implementation</text><text x="385" y="259" font-size="12" fill="#16243A">plan.</text>
+<rect x="374" y="287" width="228" height="47" rx="7" fill="#F1F4F8"/>
+<text x="385" y="304" font-size="11" fill="#526278">ChatGPT reply</text>
+<text x="385" y="321" font-size="12" font-weight="700" fill="#16243A">Add a regression test.</text>
+<text x="320" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1265E7">MCP</text>
+<text x="320" y="192" text-anchor="middle" font-size="10" fill="#526278">Local</text>
+<text x="320" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#1265E7">Prompt</text><path d="M284 239H356" fill="none" stroke="#1265E7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="320" y="297" text-anchor="middle" font-size="11" font-weight="700" fill="#4776ED">Answer</text><path d="M356 310H284" fill="none" stroke="#4776ED" stroke-width="2" marker-end="url(#return)"/>
+<rect x="26" y="360" width="188" height="32" rx="7" fill="#FFF"/><text x="120" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Connect</text>
+<rect x="226" y="360" width="188" height="32" rx="7" fill="#FFF"/><text x="320" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Delegate</text>
+<rect x="426" y="360" width="188" height="32" rx="7" fill="#FFF"/><text x="520" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Collaborate</text>
+</svg>

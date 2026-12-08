@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Arial, Helvetica, sans-serif"><title>Watch ChatAutoRun Chrome extension demo</title><defs><linearGradient id="demo-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1688EF"/><stop offset=".5" stop-color="#1265E7"/><stop offset="1" stop-color="#9995F2"/></linearGradient></defs><rect width="640" height="360" rx="14" fill="url(#demo-bg)"/><svg x="185" y="24" width="38" height="38" viewBox="0 0 128 128">
+  <title>ChatAutoRun — Send Later</title>
+  <desc>Original Send Later glyph with a blue-to-lavender glass app tile.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#1688EF"/>
+      <stop offset=".40" stop-color="#1265E7"/>
+      <stop offset=".72" stop-color="#4776ED"/>
+      <stop offset="1" stop-color="#9995F2"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#E4F6FF" stop-opacity=".8"/>
+      <stop offset=".48" stop-color="#A5CAFF" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#C9C4FF" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".19"/>
+      <stop offset=".24" stop-color="#FFFFFF" stop-opacity=".045"/>
+      <stop offset=".62" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="29" fill="url(#tile)"/>
+  <rect x="3.6" y="3.6" width="120.8" height="120.8" rx="28.4" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.2"/>
+  <g transform="translate(26 26) scale(1.52)">
+    <path transform="translate(.5 .5)" fill="#FFFFFF" fill-rule="evenodd" d="M38.78,48.00L42.00,47.10L46.06,44.00L48.10,41.00L49.25,36.00L48.34,31.00L46.00,27.39L43.00,24.94L37.45,23.00L39.66,15.00L43.32,5.00L43.54,3.00L43.00,2.18L41.00,1.46L26.00,9.12L18.00,12.46L2.00,20.34L0.68,22.00L1.18,23.00L4.00,24.32L18.00,26.66L24.02,35.00L25.43,41.00L28.00,44.63L32.00,47.34L36.00,48.23L38.78,48.00ZM19.00,23.46L12.00,22.34L7.82,21.00L14.00,18.54L31.00,9.88L32.68,10.00L19.00,23.46ZM25.00,30.62L21.88,26.00L22.32,25.00L37.00,10.32L37.68,11.00L36.68,13.00L34.00,22.68L28.00,26.91L25.00,30.62ZM40.00,45.13L37.00,45.58L34.00,45.32L30.04,43.00L27.76,40.00L26.79,36.00L27.57,32.00L29.53,29.00L33.00,26.57L37.00,25.79L41.00,26.76L44.00,29.04L46.32,33.00L46.43,38.00L45.17,41.00L43.00,43.41L40.00,45.13ZM42.00,39.00L42.33,38.00L38.33,35.00L37.67,29.00L37.00,28.00L36.00,28.00L35.50,29.00L35.50,36.00L36.00,37.00L41.00,39.50L42.00,39.00Z"/>
+  </g>
+</svg><text x="231" y="50" font-size="25" font-weight="700" fill="#FFF">ChatAutoRun</text><text x="320" y="105" text-anchor="middle" font-size="31" font-weight="700" fill="#FFF">Stop babysitting ChatGPT.</text><text x="320" y="137" text-anchor="middle" font-size="19" fill="#FFF">Queue. Repeat. Relax.</text><rect x="96" y="157" width="448" height="126" rx="12" fill="#F1F4F8"/><text x="115" y="179" font-size="15" font-weight="700" fill="#1265E7">3 queued · After Reply</text><rect x="109" y="187" width="422" height="25" rx="5" fill="#FFF"/><text x="121" y="205" font-size="15" fill="#16243A">Research competitors</text><text x="517" y="205" font-size="15" font-weight="700" text-anchor="end" fill="#4776ED">1×</text><rect x="109" y="216" width="422" height="25" rx="5" fill="#FFF"/><text x="121" y="234" font-size="15" fill="#16243A">Review and improve</text><text x="517" y="234" font-size="15" font-weight="700" text-anchor="end" fill="#4776ED">50×</text><rect x="109" y="245" width="422" height="25" rx="5" fill="#FFF"/><text x="121" y="263" font-size="15" fill="#16243A">Finalize report</text><text x="517" y="263" font-size="15" font-weight="700" text-anchor="end" fill="#4776ED">1×</text><rect x="206" y="301" width="228" height="42" rx="21" fill="#FFF"/><path d="M225 312L225 332L242 322Z" fill="#1265E7"/><text x="252" y="328" font-size="18" font-weight="700" fill="#1265E7">Watch on YouTube</text></svg>

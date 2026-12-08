@@ -1,0 +1,21 @@
+import json,re
+
+LIMIT=128*1024
+FIELDS={"status":set(),"list":{"limit"},"lookup":{"request_id"},"get":{"job_id"},"shared_result":{"job_id"},"completion":{"job_id"},
+        "response":{"user_message_id"},"complete_response":{"job_id","user_message_id","assistant_message_id","answer_digest"},"cancel":{"job_id"},
+        "enqueue":{"conversation_id","request_id","prompt","digest"}}
+ID=re.compile(r"[a-zA-Z0-9_.:@|+-]{1,220}")
+
+def checked_request(raw,actor):
+    msg=json.loads(raw)
+    if not isinstance(msg,dict) or set(msg)!={"actor","command"} or msg["actor"]!=actor:
+        raise ValueError("denied")
+    c=msg["command"]
+    if not isinstance(c,dict) or c.get("op") not in FIELDS:
+        raise ValueError("invalid command")
+    required=FIELDS[c["op"]]|{"op"}
+    if set(c) not in (required,required|{"expected_binding"}):
+        raise ValueError("invalid fields")
+    if c["op"] in ("enqueue","list","shared_result","completion","response","complete_response") and "expected_binding" not in c:
+        raise ValueError("binding required")
+    return c
