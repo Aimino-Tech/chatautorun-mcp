@@ -1,0 +1,54 @@
+name: PyPI release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish only after documented release acceptance and owner approval
+        type: boolean
+        default: false
+      acceptance_evidence:
+        description: URL of approved exact-release acceptance evidence
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - run: python -m pip install dist/*.whl
+      - run: python -m unittest discover -s mcp_contract -v
+      - run: sb11-mcp --help && sb11-install --help && sb11-check --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+  publish:
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Require release acceptance reference
+        env:
+          ACCEPTANCE_EVIDENCE: ${{ inputs.acceptance_evidence }}
+        run: |
+          if [ -z "$ACCEPTANCE_EVIDENCE" ]; then
+            echo "Documented exact-release acceptance and approval are required."
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
