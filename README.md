@@ -6,9 +6,11 @@
 
 Already working with an AI agent and ChatGPT Web? Stop manually copying prompts between them. ChatAutoRun MCP connects your local agent to an existing ChatGPT Web conversation, so you can delegate tasks, retrieve ChatGPT's rendered answers and continue working from your agent's workspace.
 
-**Local MCP · OpenCode · Google Chrome · Free distribution planned**
+**Local MCP · OpenCode · Google Chrome · Free Python developer preview**
 
-[Setup and releases](../../releases)
+[Download MCP 0.2.0 — Python Developer Preview (ZIP)](https://github.com/Aimino-Tech/chatautorun-mcp/releases/download/v0.2.0-preview/chatautorun-mcp-v0.2.0.zip) · [Python wheel](https://github.com/Aimino-Tech/chatautorun-mcp/releases/download/v0.2.0-preview/sb11_local_mcp-0.2.0-py3-none-any.whl) · [SHA-256 checksums](https://github.com/Aimino-Tech/chatautorun-mcp/releases/download/v0.2.0-preview/mcp-SHA256SUMS.txt) · [Release notes](../../releases/tag/v0.2.0-preview)
+
+**Python package preview only:** the matching MCP-enabled Chrome companion is not included. Full browser integration is not yet publicly installable.
 
 ![ChatAutoRun MCP example workflow: an OpenCode agent delegates a prompt to ChatGPT Web and receives the corresponding rendered assistant answer](assets/mcp-workflow.svg)
 
@@ -59,7 +61,7 @@ Answers are correlated to MCP-submitted jobs in the explicitly approved chat. Th
 
 Requires Chrome 120+, Python 3.11+ (3.12 recommended), your own ChatGPT access, an active browser and computer, and the matching MCP-enabled extension. See [Windows and Linux setup](mcp_contract/local/README.md).
 
-The qualified companion and public package are pending release. The existing OSS and Chrome extension are not verified MCP companions.
+The Python package is available as a developer preview; a qualified public companion remains pending. The existing OSS and Chrome extension are not verified MCP companions.
 
 ## Local connection. Explicit control.
 
