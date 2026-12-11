@@ -2,7 +2,7 @@
 
 Open-source, local-first Model Context Protocol (MCP) server connecting AI agents to an explicitly authorized ChatGPT Web conversation. Delegate prompts, automate ordered prompt batches, track jobs and retrieve corresponding rendered answers.
 
-Works at the standard local stdio protocol layer; no OpenCode dependency. Configuration examples for Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI and other local MCP clients are in the [client guide](https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/docs/clients.md). These examples do not imply live client certification.
+Compatible with any MCP client supporting local stdio servers through the official Python MCP SDK. No agent-specific integration required. Configuration examples for Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI and other local MCP clients are in the [client guide](https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/docs/clients.md).
 
 **Developer preview:** Requires Python 3.11+, Chrome 120+, your own ChatGPT access and a matching MCP-enabled Chrome companion. The qualified companion is not yet publicly released. The Python package alone cannot complete the live browser workflow. Windows and Linux are documented; no remote HTTP transport.
 

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Client-neutral documentation and generic MCP configuration output.
+- Universal local stdio MCP client compatibility, client-neutral documentation and generic configuration output.
 - Optional VS Code and OpenCode configuration formats, with legacy output available explicitly.
 - Package search metadata, contribution guidance and configuration regression tests.
 

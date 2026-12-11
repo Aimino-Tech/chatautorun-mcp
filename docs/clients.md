@@ -1,6 +1,6 @@
 # Configure ChatAutoRun MCP with any local MCP client
 
-ChatAutoRun uses standard stdio MCP, not an OpenCode API. The client must run the server locally under the same OS user as the Chrome native host. See [installation and preview limitations](../README.md#quickstart). A cloud-only client cannot launch this local subprocess.
+ChatAutoRun supports any MCP client implementing the local stdio transport. The server uses the official Python MCP SDK; no agent-specific integration or whitelist is required. The client must run the server locally under the same OS user as the Chrome native host. See [installation and preview limitations](../README.md#quickstart). A cloud-only client cannot launch this local subprocess.
 
 Run sb11-install from the installed virtual environment. On current main it prints generic mcpServers JSON; sb11-install --client vscode and --client opencode print alternate formats. --opencode-v1 remains supported. --client legacy restores the previous default output. Older preview releases do not support --client; manually adapt their generated absolute command array.
 

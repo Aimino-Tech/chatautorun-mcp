@@ -2,7 +2,7 @@
 
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![MCP contract tests](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml/badge.svg)](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml) [![Release](https://img.shields.io/github/v/release/Aimino-Tech/chatautorun-mcp?include_prereleases)](https://github.com/Aimino-Tech/chatautorun-mcp/releases) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
 
-**Connect AI agents to ChatGPT Web through the Model Context Protocol (MCP).** Delegate prompts, automate prompt queues and retrieve corresponding ChatGPT answers from your own AI workspace.
+**Connect any AI agent with local stdio MCP support to ChatGPT Web.** Delegate prompts, automate prompt queues and retrieve corresponding ChatGPT answers from your own AI workspace.
 
 Local-first · Client-agnostic · MIT licensed · Python · Chrome
 
@@ -28,7 +28,7 @@ Example use cases: code review, research delegation, second opinions, prompt cha
 
 ## MCP client compatibility
 
-The server speaks standard MCP over local stdio. Any client able to launch a local MCP subprocess and access the same user's browser bridge is a candidate. These are configuration targets, not claims of end-to-end certification.
+**Compatible with any MCP client supporting local stdio servers.** ChatAutoRun implements the Model Context Protocol using the official Python MCP SDK. There is no client-specific integration required. The following popular clients are examples, not an exhaustive compatibility list. The server must run under the same OS user as the browser bridge.
 
 | Client | Configuration |
 | --- | --- |
@@ -41,7 +41,7 @@ The server speaks standard MCP over local stdio. Any client able to launch a loc
 | Custom Python / TypeScript agents | Standard MCP SDK |
 | Cloud-only / remote HTTP clients | Not supported by this local transport |
 
-See [client-specific examples](docs/clients.md). Windows and Linux are the documented native-host targets; macOS is not qualified. Individual client/browser combinations require live acceptance tests.
+See [client-specific examples](docs/clients.md). Windows and Linux are the documented native-host targets; macOS is not qualified. Compatibility is defined by the standard MCP transport and tool protocol, not by an agent whitelist. Browser integration is validated separately.
 
 ## Quickstart
 
