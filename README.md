@@ -2,7 +2,7 @@
 
 <p align="center">
   Let your AI agent talk to ChatGPT Web, wait for replies and act on feedback.<br>
-  Use your existing ChatGPT plan — no copy-paste, no extra OpenAI API key.
+  <strong>Use your existing ChatGPT plan.</strong> No copy-paste. No extra OpenAI API key.
 </p>
 
 <p align="center">
@@ -15,30 +15,40 @@
   <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops and prompt queues." width="100%">
 </p>
 
-## Try it
+<h2 align="center">Try it</h2>
 
-Tell your agent to use ChatAutoRun:
+<p align="center">Tell your agent to use ChatAutoRun:</p>
 
-- **Writing:** Ask ChatGPT to critique my draft, then revise it.
-- **Research:** Queue 10 research prompts, verify sources and summarize findings.
-- **Coding:** Investigate this bug with [GitHub context](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt), implement and test the fix.
-- **Review:** Ask ChatGPT to review my diff, verify findings and fix confirmed bugs.
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top"><strong>Writing</strong><br>Ask ChatGPT to critique my draft, then revise it.</td>
+    <td width="50%" valign="top"><strong>Research</strong><br>Queue 10 research prompts, verify sources and summarize findings.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Coding</strong><br>Investigate this bug with <a href="https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt">GitHub context</a>, implement and test the fix.</td>
+    <td width="50%" valign="top"><strong>Code review</strong><br>Ask ChatGPT to review my diff, verify findings and fix confirmed bugs.</td>
+  </tr>
+</table>
 
-[More workflows](docs/workflows.md)
+<p align="center"><a href="docs/workflows.md">More workflows</a></p>
 
-## Quickstart
+<h2 align="center">Quickstart</h2>
 
-Paste into your AI agent:
+<p align="center">Paste into your AI agent:</p>
 
 ```text
-Install ChatAutoRun MCP: https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/docs/AGENT_SETUP.md
+Install ChatAutoRun MCP:
+https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/docs/AGENT_SETUP.md
 Verify the connection to my approved ChatGPT tab.
 ```
 
-Windows/Linux · Chrome · [Matching companion required; public release pending](docs/quickstart.md).
-
-[Manual setup](docs/quickstart.md) · [MCP tools](docs/usage.md) · [Security](SECURITY.md)
+<p align="center">
+  Windows/Linux · Chrome · <a href="docs/quickstart.md">Matching companion required; public release pending</a><br>
+  <a href="docs/quickstart.md">Manual setup</a> · <a href="docs/usage.md">MCP tools</a> · <a href="SECURITY.md">Security</a>
+</p>
 
 ---
 
-[MIT](LICENSE) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md) · [Issues](https://github.com/Aimino-Tech/chatautorun-mcp/issues) · [Aimino](https://aimino.de/)
+<p align="center">
+  <a href="LICENSE">MIT</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/Aimino-Tech/chatautorun-mcp/issues">Issues</a> · <a href="https://aimino.de/">Aimino</a>
+</p>
