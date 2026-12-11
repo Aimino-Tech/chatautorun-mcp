@@ -1,8 +1,8 @@
 # ChatAutoRun MCP
 
-**Your coding agent builds. ChatGPT Web helps it think.**
+**Let Claude Code, Cursor, Codex & Gemini CLI talk directly to ChatGPT Web.**
 
-Put your existing ChatGPT subscription to work for debugging, code reviews and iterative tasks. Connect your GitHub repo in ChatGPT, let your agent ask questions and receive answers automatically, and keep more of your coding allowance for implementation.
+Save your coding allowance for building. Use your existing ChatGPT subscription and GitHub integration for debugging, cross-model code reviews and iterative work. Your agent asks, waits for the answer and acts on it automatically. No manual copy-paste or extra OpenAI API key.
 
 ![ChatAutoRun MCP: use your existing ChatGPT subscription, get GitHub-aware feedback and automate the back-and-forth with your coding agent.](assets/mcp-workflow.svg)
 
@@ -24,25 +24,25 @@ ChatGPT and coding-agent usage limits still apply; savings depend on your plans 
 
 ## Four workflows to try
 
-### 01 / Coding with GitHub context
+### 01 / Deep coding & architecture
 
 Stuck on a bug that spans multiple files? Let ChatGPT investigate the authorized repository, then have your coding agent implement and test the proposed fix.
 
 > Ask ChatGPT to investigate the failing token-refresh test using our GitHub repo. Send the failure and what we tried, implement the suggested fix, run tests and report the results back.
 
-### 02 / Cross-model code review
+### 02 / Cross-model code & PR reviews
 
 Get a different model's perspective before merging. Ask for concrete issues, verify the findings against the actual code and repair the confirmed bugs.
 
 > Send my current diff to ChatGPT. Look for race conditions, security issues and missing regression tests. Verify each finding, fix confirmed issues and request a final review.
 
-### 03 / Writing, editing and specifications
+### 03 / Iterative writing, specs & RFCs
 
 Let your agent draft the file, have ChatGPT critique it, and revise the actual document. Repeat with feedback until your stated quality criteria are met.
 
 > Draft docs/RFC-auth.md, ask ChatGPT for a critical review of clarity and missing requirements, revise the file, then request one more editorial pass.
 
-### 04 / Batch tasks and iterative experiments
+### 04 / 10-step prompt queues & iterative experiments
 
 Queue up to 10 ordered prompts for audits, test design, research or documentation. For adaptive tasks, your agent can decide on the next prompt after each answer.
 
