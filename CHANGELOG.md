@@ -1,0 +1,14 @@
+# Changelog
+
+## Unreleased
+
+- Client-neutral documentation and generic MCP configuration output.
+- Optional VS Code and OpenCode configuration formats, with legacy output available explicitly.
+- Package search metadata, contribution guidance and configuration regression tests.
+
+## 0.2.0 developer preview
+
+- Local stdio MCP bridge, prompt submission, job tracking and correlated response capture with a compatible companion.
+- Python source and downloadable preview distributions. The matching public browser companion is pending.
+
+See the [published release](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) for its exact assets and limitations.

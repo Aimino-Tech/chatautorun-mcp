@@ -11,7 +11,7 @@ Chrome 120+, Python 3.11+ (3.12 recommended), a local stdio MCP client, your own
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\sb11-install.exe --opencode-v1
+.\.venv\Scripts\sb11-install.exe
 ```
 
 ## Linux
@@ -19,20 +19,20 @@ py -3.12 -m venv .venv
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install .
-.venv/bin/sb11-install --opencode-v1
+.venv/bin/sb11-install
 ```
 
-Run from the repository root. The installer registers the current-user native host and prints absolute executable paths and an OpenCode configuration. Merge the printed mcp.sb11 entry into the project opencode.json; preserve other settings. No administrator rights required. For another stdio client, use the printed executable and arguments in its configuration format.
+Run from the repository root. The installer registers the current-user native host and prints absolute executable paths and generic mcpServers configuration on current main. Merge the entry into your local MCP client configuration; preserve other settings. No administrator rights required. See [client-specific examples](../../docs/clients.md). For older preview releases, adapt the printed command array manually.
 
-Open an existing saved ChatGPT conversation, refresh once after an extension upgrade, open the companion popup, and explicitly Allow control. Run opencode mcp list from the project and restart OpenCode.
+Open an existing saved ChatGPT conversation, refresh once after an extension upgrade, open the companion popup, and explicitly Allow control. Restart your MCP client and list its MCP tools.
 
-Try: **Use SB11 to send "Reply with MCP WORKS only" to the connected ChatGPT conversation and return its answer.** OpenCode should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
+Try: **Use SB11 to send "Reply with MCP WORKS only" to the connected ChatGPT conversation and return its answer.** Your MCP client should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
 
 Use sb11-check status (from the virtual environment) to confirm gateway_connected=true, the selected conversation_id and can_submit=true. Expect `response_capture_available=true` and `can_read_responses=true` with the matching companion. `provider_connected=false` is normal because the answer comes from visible DOM capture, not a provider API.
 
 ## Troubleshooting
 
-- Host not found/forbidden: run sb11-check diagnose. Disconnect, then rerun sb11-install --opencode-v1 --replace for the standard ID.
+- Host not found/forbidden: run sb11-check diagnose. Disconnect, then rerun sb11-install --replace for the standard ID.
 - Different trusted companion ID: independently verify the publisher and actual ID before explicitly using --extension-id ID --allow-custom-extension-id. No wildcard allowlist.
 - Chromium on Linux: pass --config with the actual absolute NativeMessagingHosts directory.
 - Disconnection, navigation, closure or restart: reapprove the exact saved tab. A grant does not automatically transfer to another conversation.

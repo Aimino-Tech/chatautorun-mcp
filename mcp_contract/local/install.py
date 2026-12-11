@@ -1,4 +1,4 @@
-"""Install Chrome native host for current user; print OpenCode configuration."""
+"""Install Chrome native host for current user; print local MCP client configuration."""
 import argparse,json,re,secrets,sys
 from pathlib import Path
 from .portable import default_runtime,init_runtime,config,write_private,host_lock
@@ -28,7 +28,19 @@ def register(manifest,config_dir,replace=False):
             raise FileExistsError("existing Chrome native host; use --replace after disconnect")
         target.write_bytes(manifest.read_bytes())
 
-def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",replace=False,launcher=None,opencode_v1=False,allow_custom_extension_id=False,allow_aimino_builds=False):
+def client_config(command, client="generic"):
+    """Build client configuration without changing the client's own files."""
+    if client == "opencode":
+        return {"mcp":{"sb11":{"type":"local","command":command}}}
+    if client == "legacy":
+        return {"mcp":{"servers":{"sb11":{"type":"local","command":command}}}}
+    if client == "vscode":
+        return {"servers":{"chatautorun":{"type":"stdio","command":command[0],"args":command[1:]}}}
+    if client == "generic":
+        return {"mcpServers":{"chatautorun":{"command":command[0],"args":command[1:]}}}
+    raise ValueError("unknown MCP client configuration")
+
+def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",replace=False,launcher=None,opencode_v1=False,allow_custom_extension_id=False,allow_aimino_builds=False,client="generic"):
     if allow_aimino_builds and extension_id is not None and extension_id not in AIMINO_BUILD_IDS:
         raise ValueError("unrecognized Aimino build ID")
     extension_id=resolve_extension_id(extension_id,allow_custom_extension_id or allow_aimino_builds)
@@ -59,8 +71,7 @@ def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",r
         write_private(cf,json.dumps(old).encode())
         register(manifest,config_dir or Path.home()/".config/google-chrome/NativeMessagingHosts",replace)
     command=[str(Path(sys.executable).parent/("sb11-mcp.exe" if sys.platform=="win32" else "sb11-mcp")),"--runtime",str(runtime),"--actor",actor]
-    entry={"sb11":{"type":"local","command":command}}
-    print(json.dumps({"mcp":entry if opencode_v1 else {"servers":entry}},indent=2))
+    print(json.dumps(client_config(command, "opencode" if opencode_v1 else client),indent=2))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -69,8 +80,9 @@ def main():
     p.add_argument("--allow-aimino-builds",action="store_true",help="Explicitly allow the three known Aimino build IDs; one active owner-approved session only.")
     p.add_argument("--actor",default="local-owner")
     p.add_argument("--replace",action="store_true")
-    p.add_argument("--opencode-v1",action="store_true",help="print OpenCode 1.x configuration")
+    p.add_argument("--client",choices=("generic","vscode","opencode","legacy"),default="generic",help="configuration format (default: standard mcpServers JSON)")
+    p.add_argument("--opencode-v1",action="store_true",help="backward-compatible alias for --client opencode")
     p.add_argument("--config",type=Path,help="Linux Chrome NativeMessagingHosts directory")
     a=p.parse_args()
-    install(a.extension_id,default_runtime(),a.config,a.actor,a.replace,opencode_v1=a.opencode_v1,allow_custom_extension_id=a.allow_custom_extension_id,allow_aimino_builds=a.allow_aimino_builds)
+    install(a.extension_id,default_runtime(),a.config,a.actor,a.replace,opencode_v1=a.opencode_v1,allow_custom_extension_id=a.allow_custom_extension_id,allow_aimino_builds=a.allow_aimino_builds,client=a.client)
 if __name__=="__main__":main()

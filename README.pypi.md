@@ -1,7 +1,13 @@
-Send prompts to an authorized ChatGPT Web conversation and receive the corresponding rendered assistant answers from a local agent.
+# ChatAutoRun MCP — ChatGPT Web MCP server
 
-ChatAutoRun MCP connects a local AI agent to an explicitly authorized ChatGPT Web conversation through a matching browser extension. Send individual prompts or ordered batches, track job status and retrieve correlated assistant responses from your agent's workspace. Requires Python 3.11+, Chrome 120+, a compatible MCP client, your own ChatGPT access and the matching MCP-enabled Chrome extension. OpenCode setup is documented for Windows and Linux.
+Open-source, local-first Model Context Protocol (MCP) server connecting AI agents to an explicitly authorized ChatGPT Web conversation. Delegate prompts, automate ordered prompt batches, track jobs and retrieve corresponding rendered answers.
 
-The local bridge uses stdio and authenticated native messaging; there is no separate hosted Aimino gateway for this workflow. Answer retrieval is a visible DOM capture for MCP-submitted jobs, not a provider-authenticated API result. Completion-only tools return metadata. Follow applicable provider terms. Independent of OpenAI.
+Works at the standard local stdio protocol layer; no OpenCode dependency. Configuration examples for Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI and other local MCP clients are in the [client guide](https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/docs/clients.md). These examples do not imply live client certification.
+
+**Developer preview:** Requires Python 3.11+, Chrome 120+, your own ChatGPT access and a matching MCP-enabled Chrome companion. The qualified companion is not yet publicly released. The Python package alone cannot complete the live browser workflow. Windows and Linux are documented; no remote HTTP transport.
+
+Local authenticated native messaging; answers are visible DOM captures, not provider-authenticated API results. Review [security](https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/SECURITY.md) and applicable provider terms. Independent of OpenAI. MIT licensed.
+
+[GitHub](https://github.com/Aimino-Tech/chatautorun-mcp) · [Setup](https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/README.md#quickstart) · [Issues](https://github.com/Aimino-Tech/chatautorun-mcp/issues)
 
 <!-- mcp-name: io.github.aimino-tech/chatautorun-mcp -->

@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible MCP or setup issue
+title: "[Bug]: "
+body:
+  - type: textarea
+    attributes:
+      label: Environment
+      description: OS, Python, client, package and companion versions
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reproduction steps and expected behavior
+      description: Use synthetic prompts only. Do not include private data, keys or tokens.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Actual behavior and sanitized logs
+    validations:
+      required: true

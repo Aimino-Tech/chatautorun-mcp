@@ -1,0 +1,12 @@
+name: Feature request
+description: Suggest an improvement or MCP client integration
+title: "[Feature]: "
+body:
+  - type: textarea
+    attributes:
+      label: Problem and proposed solution
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Client, transport and use case
