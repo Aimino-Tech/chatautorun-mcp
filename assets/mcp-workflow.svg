@@ -1,40 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="810" viewBox="0 0 640 405" font-family="Arial, Helvetica, sans-serif">
-<title>ChatAutoRun MCP — Connect. Delegate. Collaborate.</title><desc>Example workflow diagram: OpenCode delegates a prompt through local MCP to a selected ChatGPT Web conversation, and receives the correlated rendered assistant answer. This is an illustration, not a live screenshot.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8F3FD"/><stop offset="1" stop-color="#EFEBFC"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#1265E7"/></marker><marker id="return" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#4776ED"/></marker></defs>
-<rect width="640" height="405" rx="14" fill="url(#bg)"/>
-<text x="320" y="39" text-anchor="middle" font-size="29" font-weight="700" fill="#16243A">Stop switching between AI tools.</text>
-<text x="320" y="64" text-anchor="middle" font-size="18" fill="#526278">Connect your agent to ChatGPT Web.</text>
-<rect x="26" y="80" width="286" height="33" rx="8" fill="#FFF"/><rect x="328" y="80" width="286" height="33" rx="8" fill="#FFF"/>
-<text x="169" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#1265E7">Up to 10 prompts per batch</text><text x="471" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#1265E7">Local · Explicit chat control</text>
-<rect x="26" y="125" width="252" height="222" rx="11" fill="#17243A"/>
-<rect x="38" y="136" width="228" height="22" rx="6" fill="#263951"/>
-<circle cx="49" cy="147" r="3" fill="#AFC2D9"/><circle cx="59" cy="147" r="3" fill="#AFC2D9"/><circle cx="69" cy="147" r="3" fill="#AFC2D9"/>
-<text x="152" y="151" text-anchor="middle" font-size="11" fill="#D3E5FD">OpenCode</text>
-<text x="39" y="181" font-size="17" font-weight="700" fill="#FFFFFF">Your AI agent</text>
-<text x="39" y="201" font-size="12" fill="#D3E5FD">Ask ChatGPT to review the plan.</text>
-<rect x="38" y="211" width="228" height="55" rx="7" fill="#263951"/>
-<text x="49" y="228" font-family="monospace" font-size="12" font-weight="700" fill="#9BC7FF">send_and_get_response</text>
-<text x="49" y="246" font-size="12" fill="#FFFFFF">Review this implementation</text><text x="49" y="259" font-size="12" fill="#FFFFFF">plan.</text>
-<rect x="38" y="287" width="228" height="47" rx="7" fill="#263951"/>
-<text x="49" y="304" font-size="11" fill="#D3E5FD">Returned assistant answer</text>
-<text x="49" y="321" font-size="12" font-weight="700" fill="#FFFFFF">Add a regression test.</text>
-<rect x="362" y="125" width="252" height="222" rx="11" fill="#FFFFFF" stroke="#DCE5F0"/>
-<rect x="374" y="136" width="228" height="22" rx="6" fill="#F1F4F8"/>
-<circle cx="385" cy="147" r="3" fill="#B5BFCC"/><circle cx="395" cy="147" r="3" fill="#B5BFCC"/><circle cx="405" cy="147" r="3" fill="#B5BFCC"/>
-<text x="497" y="151" text-anchor="middle" font-size="11" fill="#526278">chatgpt.com</text>
-<text x="375" y="181" font-size="17" font-weight="700" fill="#16243A">ChatGPT Web</text>
-<text x="375" y="201" font-size="12" fill="#526278">Authorized conversation</text>
-<rect x="374" y="211" width="228" height="55" rx="7" fill="#F1F4F8"/>
-<text x="385" y="230" font-size="11" font-weight="700" fill="#526278">User prompt</text>
-<text x="385" y="246" font-size="12" fill="#16243A">Review this implementation</text><text x="385" y="259" font-size="12" fill="#16243A">plan.</text>
-<rect x="374" y="287" width="228" height="47" rx="7" fill="#F1F4F8"/>
-<text x="385" y="304" font-size="11" fill="#526278">ChatGPT reply</text>
-<text x="385" y="321" font-size="12" font-weight="700" fill="#16243A">Add a regression test.</text>
-<text x="320" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1265E7">MCP</text>
-<text x="320" y="192" text-anchor="middle" font-size="10" fill="#526278">Local</text>
-<text x="320" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#1265E7">Prompt</text><path d="M284 239H356" fill="none" stroke="#1265E7" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="320" y="297" text-anchor="middle" font-size="11" font-weight="700" fill="#4776ED">Answer</text><path d="M356 310H284" fill="none" stroke="#4776ED" stroke-width="2" marker-end="url(#return)"/>
-<rect x="26" y="360" width="188" height="32" rx="7" fill="#FFF"/><text x="120" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Connect</text>
-<rect x="226" y="360" width="188" height="32" rx="7" fill="#FFF"/><text x="320" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Delegate</text>
-<rect x="426" y="360" width="188" height="32" rx="7" fill="#FFF"/><text x="520" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Collaborate</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="648" viewBox="0 0 1320 648" role="img" aria-labelledby="title description"><title id="title">ChatAutoRun MCP: coding agent and ChatGPT Web collaboration</title><desc id="description">Illustrative feedback loop with optional GitHub repository context and local tests.</desc><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101c31"/><stop offset="1" stop-color="#102c39"/></linearGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#24374d"/><stop offset="1" stop-color="#172638"/></linearGradient><radialGradient id="glow"><stop stop-color="#48d6b7" stop-opacity=".14"/><stop offset="1" stop-color="#48d6b7" stop-opacity="0"/></radialGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#7999b0" stroke-opacity=".065"/></pattern><marker id="arrow" orient="auto" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"><path d="M0 0L10 5 0 10Z" fill="#6cc8bc"/></marker><style>text{font-family:Inter,Arial,Helvetica,sans-serif;fill:#edf5fc}.eyebrow{font-size:15px;letter-spacing:2px;font-weight:700;fill:#7ed9c6}.h1{font-size:38px;font-weight:750;letter-spacing:-.7px}.sub{font-size:20px;fill:#adbed0}.heading{font-size:27px;font-weight:700}.small{font-size:17px;fill:#adbed0}.body{font-size:20px}.mono{font-family:Consolas,monospace;font-size:17px;fill:#b5e9d8}.label{font-size:15px;font-weight:700;fill:#83d9ce}.tiny{font-size:14px;fill:#a3b8c8}</style></defs><rect width="1320" height="648" rx="20" fill="url(#bg)"/><rect width="1320" height="648" rx="20" fill="url(#grid)"/><circle cx="1130" cy="120" r="430" fill="url(#glow)"/>
+<text x="42" y="43" class="eyebrow" text-anchor="start">CHATAUTORUN  /  MCP</text><text x="42" y="95" class="h1" text-anchor="start">Two AI collaborators. One project.</text><text x="42" y="131" class="sub" text-anchor="start">Use your existing ChatGPT conversation as a reasoning partner for your agent.</text>
+<rect x="42" y="175" width="510" height="330" rx="16" fill="url(#panel)" stroke="#47617b"/><rect x="768" y="175" width="510" height="330" rx="16" fill="url(#panel)" stroke="#41776f"/>
+<text x="66" y="209" class="eyebrow" text-anchor="start">01  /  YOUR WORKSPACE</text><text x="66" y="252" class="heading" text-anchor="start">Your coding agent</text><text x="66" y="280" class="small" text-anchor="start">Implement · edit · execute tests</text>
+<rect x="66" y="302" width="462" height="79" rx="10" fill="#101d2d" stroke="#3b5167"/><text x="83" y="326" class="label" text-anchor="start">TASK</text><text x="83" y="351" class="body" text-anchor="start">Fix the failing authentication test.</text>
+<rect x="66" y="393" width="462" height="87" rx="10" fill="#101d2d" stroke="#3b5167"/><text x="83" y="418" class="label" text-anchor="start">LOCAL WORK</text><text x="83" y="444" class="mono" text-anchor="start">Apply the patch → run tests</text><text x="83" y="466" class="small" text-anchor="start">Send results back if needed</text>
+<text x="792" y="209" class="eyebrow" text-anchor="start">02  /  YOUR EXISTING CHAT</text><text x="792" y="252" class="heading" text-anchor="start">ChatGPT Web</text><text x="792" y="280" class="small" text-anchor="start">Reason · review · refine</text>
+<rect x="792" y="302" width="462" height="79" rx="10" fill="#101d2d" stroke="#3c675f"/><text x="809" y="326" class="label" text-anchor="start">PROMPT</text><text x="809" y="351" class="body" text-anchor="start">Inspect the auth flow and suggest a fix.</text>
+<rect x="792" y="393" width="462" height="87" rx="10" fill="#101d2d" stroke="#3c675f"/><text x="809" y="418" class="label" text-anchor="start">EXAMPLE RESPONSE</text><text x="809" y="444" class="body" text-anchor="start">Check token expiry before validation.</text><text x="809" y="466" class="small" text-anchor="start">Add a regression test.</text>
+<text x="660" y="223" class="label" text-anchor="middle">LOCAL MCP</text><rect x="580" y="241" width="160" height="40" rx="20" fill="#244c52" stroke="#559a92"/><text x="660" y="267" class="body" text-anchor="middle">ChatAutoRun</text>
+<text x="660" y="326" class="small" text-anchor="middle">Send prompt</text><path d="M554 342H765" fill="none" stroke="#6cc8bc" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow)" /><text x="660" y="418" class="small" text-anchor="middle">Return answer</text><path d="M766 434H555" fill="none" stroke="#6cc8bc" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M297 506V540H1023V507" fill="none" stroke="#6cc8bc" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="6 7"/><rect x="488" y="521" width="344" height="39" rx="19" fill="#132c38" stroke="#345767"/><text x="660" y="547" class="label" text-anchor="middle">Repeat with new results</text>
+<rect x="42" y="583" width="1236" height="41" rx="10" fill="#172e40" stroke="#38536b"/><text x="66" y="609" class="label" text-anchor="start">YOUR TOOLS:</text><text x="190" y="609" class="small" text-anchor="start">Local agent + existing ChatGPT access + optional GitHub repository context</text>
 </svg>
