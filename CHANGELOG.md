@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Branded CLI commands (chatautorun-mcp, chatautorun-install, chatautorun-check); existing sb11 commands remain available.
+- Benefit-first README and asymmetric hero illustration.
+
 - Human-first product pitch, concrete example workflows and redesigned vector illustrations.
 
 - Universal local stdio MCP client compatibility, client-neutral documentation and generic configuration output.

@@ -22,6 +22,9 @@ Issues = "https://github.com/Aimino-Tech/chatautorun-mcp/issues"
 Changelog = "https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
+chatautorun-mcp = "mcp_contract.local.server:main"
+chatautorun-install = "mcp_contract.local.install:main"
+chatautorun-check = "mcp_contract.local.check:main"
 sb11-mcp = "mcp_contract.local.server:main"
 sb11-native = "mcp_contract.local.portable_host:main"
 sb11-install = "mcp_contract.local.install:main"

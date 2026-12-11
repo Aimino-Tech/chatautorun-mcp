@@ -70,7 +70,7 @@ def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",r
             "path":str(launcher),"type":"stdio","allowed_origins":origins},indent=2).encode())
         write_private(cf,json.dumps(old).encode())
         register(manifest,config_dir or Path.home()/".config/google-chrome/NativeMessagingHosts",replace)
-    command=[str(Path(sys.executable).parent/("sb11-mcp.exe" if sys.platform=="win32" else "sb11-mcp")),"--runtime",str(runtime),"--actor",actor]
+    command=[str(Path(sys.executable).parent/("chatautorun-mcp.exe" if sys.platform=="win32" else "chatautorun-mcp")),"--runtime",str(runtime),"--actor",actor]
     print(json.dumps(client_config(command, "opencode" if opencode_v1 else client),indent=2))
 
 def main():

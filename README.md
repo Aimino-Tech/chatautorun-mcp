@@ -1,70 +1,68 @@
-# ChatAutoRun MCP – ChatGPT Web for Coding & AI Agents
+<div align="center">
 
-## Let your AI agent work with ChatGPT.
+# ChatAutoRun MCP
 
-**Make more of the ChatGPT access you already have.**
+**Your AI agent. Your ChatGPT subscription. Working together.**
 
-Use ChatGPT Web as a second reasoning partner for coding, code review, writing and iterative problem solving. Your AI agent delegates tasks to your existing ChatGPT conversation, retrieves the answers and acts on the feedback.
+Give Claude Code, Cursor, Codex, Gemini CLI and any local MCP agent access to your existing ChatGPT Web conversation. Use ChatGPT's GitHub integration to reason about your code, review changes and tackle difficult problems together.
 
-Connect your GitHub repositories to ChatGPT for project-aware assistance. Let your agent handle the back-and-forth.
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![MCP](https://img.shields.io/badge/MCP-local%20stdio-168b80)](docs/clients.md) [![CI](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml/badge.svg)](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml)
 
-[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![MCP contract tests](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml/badge.svg)](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml) [![Release](https://img.shields.io/github/v/release/Aimino-Tech/chatautorun-mcp?include_prereleases)](https://github.com/Aimino-Tech/chatautorun-mcp/releases) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
+[Download Python preview](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) · [Use cases](#what-can-you-do-with-it) · [Setup](#quickstart)
 
-Free · Open source · Local-first · Any local stdio MCP client
+</div>
 
-[Download Python preview](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) · [Use cases](#recommended-use-cases) · [Installation](#quickstart)
+![ChatAutoRun MCP: make more of your existing ChatGPT subscription, give your agent GitHub-aware reasoning, and automate the review and refinement loop. Conceptual workflow.](assets/mcp-workflow.svg)
 
-> **Developer preview:** Python packages are available. The matching public Chrome companion is still pending; the complete browser workflow is not yet publicly installable.
+> **Preview availability:** Python packages are public; the compatible Chrome companion is pending. The graphic shows an example workflow, not a recorded test.
 
-![ChatAutoRun MCP: an AI agent implements and tests changes while ChatGPT Web reasons over an existing conversation with optional GitHub context.](assets/mcp-workflow.svg)
+## Why connect your agent to ChatGPT Web?
 
-## Why use it?
+- **Make your subscription work harder.** Delegate suitable reasoning and review tasks to the ChatGPT access you already pay for. ChatAutoRun itself is free and does not require an additional OpenAI API key.
+- **Bring your repository into the conversation.** With ChatGPT's optional [GitHub integration](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt), ask questions about authorized repository code without manually pasting every relevant file.
+- **Keep the feedback loop moving.** Your agent can ask ChatGPT, apply the answer, run tests and return with the results. Less manual copy-paste between tools.
 
-| Make your ChatGPT plan work harder | Give your agent a second perspective | Stop copying answers between tools |
-| :--- | :--- | :--- |
-| Delegate suitable tasks to the ChatGPT Web access you already have. The bridge needs no separate API key or per-token payment. | Connect authorized GitHub repositories in ChatGPT for code-aware reasoning. Keep your project conversation across iterations. | Your agent can ask, retrieve the answer, implement a change, test it and send the results back for another pass. |
+ChatGPT plan and model limits still apply. Your agent may have separate usage costs.
 
-ChatGPT's everyday chat allowances make it attractive for repeated reasoning tasks. Actual limits depend on your plan and model; your agent may have separate costs. [GitHub integration](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) is optional and subject to availability.
+## What can you do with it?
 
-## Recommended use cases
+### 01 / Solve difficult coding problems
 
-![Four practical ChatAutoRun workflows: coding, review, writing and iterative experiments.](assets/mcp-use-cases.svg)
+When a coding agent gets stuck on a bug, ask ChatGPT to investigate the broader repository context. Your agent applies the proposed fix and verifies it locally.
 
-### 01 · Coding & debugging
+> “Ask ChatGPT to investigate why our authentication tests fail. Implement the fix, run the tests and send back the results.”
 
-**Get unstuck on difficult implementation tasks.** Connect GitHub in ChatGPT so it can reason about authorized repository code. Your agent can implement the suggested solution, run tests and ask ChatGPT for help with failures.
+### 02 / Get a second opinion before merging
 
-> **Ask your agent:** “Use ChatAutoRun to ask ChatGPT to investigate this failing test using our GitHub repository. Implement the fix, run the tests and bring the results back for another round if needed.”
+Have ChatGPT review your diff for overlooked edge cases, race conditions and missing tests. Ask your agent to verify the findings, fix confirmed issues and request another review.
 
-### 02 · Code review & quality assurance
+> “Send my current diff to ChatGPT for a code review. Fix confirmed issues and run the relevant tests before asking for a second pass.”
 
-**Get another set of eyes before merging.** Have ChatGPT review a diff, challenge design decisions and suggest missing tests. Your agent verifies the findings, fixes confirmed issues and requests another review.
+### 03 / Write, edit and refine
 
-> **Ask your agent:** “Send this change to ChatGPT for a review of regressions and edge cases. Verify its findings, fix confirmed issues and request a final review.”
+Use ChatGPT as an editor for a README, technical spec, article or report. Your agent updates the actual file and brings the next draft back for critique.
 
-### 03 · Writing, editing & documentation
+> “Ask ChatGPT to review SPEC.md for missing requirements. Apply the useful feedback and repeat the editorial pass.”
 
-**Make your next draft better.** Have ChatGPT critique a README, article, report or specification. Your agent applies the useful feedback to the actual files and sends the revised version back for another editorial pass.
+### 04 / Run multi-step tasks and prompt queues
 
-> **Ask your agent:** “Ask ChatGPT to review our README as a first-time user. Apply the feedback and run a second editorial pass before presenting the final version.”
+Prepare up to ten ordered prompts in one batch: audit modules, generate test cases, research alternatives or work through a checklist. For adaptive tasks, your agent can use each reply to decide what to ask next.
 
-### 04 · Iterative problem solving & research
+> “Queue a review of these six modules, then summarize the findings and prioritize fixes.”
 
-**Keep working when one answer isn't enough.** Let your agent and ChatGPT compare ideas, test hypotheses and refine a solution with new evidence. Continue the same project conversation instead of starting from scratch.
+![Example workflows showing debugging, reviews, editing and iterative research.](assets/mcp-use-cases.svg)
 
-> **Ask your agent:** “Ask ChatGPT for three ways to improve this algorithm. Test the most promising idea, report the results and repeat for up to three rounds.”
+These workflows use your agent's own editing and execution tools. ChatAutoRun sends prompts to the approved conversation and returns correlated answers.
 
-These are example workflows. Your agent performs edits, tests and follow-ups with its own tools; ChatAutoRun provides prompt delivery, queueing and correlated answer retrieval.
+## Works with any local MCP client
 
-## How it works
+Claude Code · Cursor · Codex CLI · Gemini CLI · VS Code / GitHub Copilot · Claude Desktop · Cline · Roo Code · OpenCode · custom agents.
 
-Connect an existing ChatGPT Web conversation and explicitly approve access. Your MCP client can then send a single prompt, queue up to 10 prepared prompts or retrieve the corresponding answer before deciding on its next action. GitHub context is supplied by ChatGPT's optional integration.
-
-**Compatible with any MCP client supporting local stdio servers.** Claude Code, Codex CLI, Cursor, VS Code / GitHub Copilot, Claude Desktop, Gemini CLI, Cline, Roo Code, OpenCode and custom agents are examples.
+Standard local stdio MCP. [Configuration examples](docs/clients.md).
 
 ## Quickstart
 
-Python 3.11+ · Chrome 120+ · Windows or Linux · Matching MCP-enabled Chrome companion
+Python 3.11+ · Chrome 120+ · Windows or Linux · Matching MCP-enabled Chrome companion (pending public release)
 
 [Download Python preview](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) · [Installation guide](docs/quickstart.md) · [Client configuration](docs/clients.md)
 
@@ -87,17 +85,17 @@ Linux:
 
 ```sh
 .venv/bin/python -m pip install .
-.venv/bin/sb11-install
+.venv/bin/chatautorun-install
 ```
 
 Windows (PowerShell):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\sb11-install.exe
+.\.venv\Scripts\chatautorun-install.exe
 ```
 
-The current source installer registers the native host and prints generic MCP configuration with absolute paths. The older v0.2.0 preview installer uses a legacy output format; use the explicit client examples below if installing that release. [Release assets and checksums](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) are available.
+The current source installer registers the native host and prints generic MCP configuration with absolute paths. The current main branch provides branded CLI commands. The downloadable v0.2.0 preview uses the older sb11-install and sb11-mcp commands and legacy configuration output. [Release assets and checksums](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) are available.
 
 #### 2. Connect your MCP client
 
@@ -107,14 +105,14 @@ For clients using standard mcpServers JSON, merge the printed entry into your ex
 {
   "mcpServers": {
     "chatautorun": {
-      "command": "/absolute/path/to/.venv/bin/sb11-mcp",
+      "command": "/absolute/path/to/.venv/bin/chatautorun-mcp",
       "args": []
     }
   }
 }
 ```
 
-On Windows use the absolute path to sb11-mcp.exe in the virtual environment. Preserve the generated runtime/actor arguments if you use a custom binding. See [Claude, Cursor, Codex, VS Code, Gemini CLI and other clients](docs/clients.md).
+On Windows use the absolute path to chatautorun-mcp.exe in the virtual environment. Preserve the generated runtime/actor arguments if you use a custom binding. See [Claude, Cursor, Codex, VS Code, Gemini CLI and other clients](docs/clients.md).
 
 #### 3. Connect ChatGPT Web (requires compatible companion)
 

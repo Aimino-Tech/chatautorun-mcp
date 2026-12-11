@@ -16,17 +16,17 @@ Linux:
 
 ```sh
 .venv/bin/python -m pip install .
-.venv/bin/sb11-install
+.venv/bin/chatautorun-install
 ```
 
 Windows (PowerShell):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\sb11-install.exe
+.\.venv\Scripts\chatautorun-install.exe
 ```
 
-The current source installer registers the native host and prints generic MCP configuration with absolute paths. The older v0.2.0 preview installer uses a legacy output format; use the explicit client examples below if installing that release. [Release assets and checksums](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) are available.
+The current source installer registers the native host and prints generic MCP configuration with absolute paths. The older v0.2.0 preview uses sb11-install, sb11-mcp and sb11-check and its installer uses a legacy output format; use the explicit client examples below if installing that release. [Release assets and checksums](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) are available.
 
 ## 2. Connect your MCP client
 
@@ -36,14 +36,14 @@ For clients using standard mcpServers JSON, merge the printed entry into your ex
 {
   "mcpServers": {
     "chatautorun": {
-      "command": "/absolute/path/to/.venv/bin/sb11-mcp",
+      "command": "/absolute/path/to/.venv/bin/chatautorun-mcp",
       "args": []
     }
   }
 }
 ```
 
-On Windows use the absolute path to sb11-mcp.exe in the virtual environment. Preserve the generated runtime/actor arguments if you use a custom binding. See [Claude, Cursor, Codex, VS Code, Gemini CLI and other clients](clients.md).
+On Windows use the absolute path to chatautorun-mcp.exe in the virtual environment. Preserve the generated runtime/actor arguments if you use a custom binding. See [Claude, Cursor, Codex, VS Code, Gemini CLI and other clients](clients.md).
 
 ## 3. Connect ChatGPT Web (requires compatible companion)
 

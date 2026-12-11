@@ -1,6 +1,6 @@
 # ChatAutoRun MCP — ChatGPT Web MCP server
 
-Open-source, local-first Model Context Protocol (MCP) server connecting AI agents to an explicitly authorized ChatGPT Web conversation. Use your existing ChatGPT Web access as a second reasoning partner for coding, code review, writing and iterative problem solving. Delegate prompts, retrieve answers and let your agent implement, test and refine its work. Connect GitHub in ChatGPT where available for authorized repository context. ChatGPT and agent usage limits apply.
+Make more of your existing ChatGPT access. ChatAutoRun is an open-source, local-first MCP server connecting AI agents to an explicitly authorized ChatGPT Web conversation. Use your existing ChatGPT Web access as a second reasoning partner for coding, code review, writing and iterative problem solving. Delegate prompts, retrieve answers and let your agent implement, test and refine its work. Connect GitHub in ChatGPT where available for authorized repository context. ChatGPT and agent usage limits apply.
 
 Compatible with any MCP client supporting local stdio servers through the official Python MCP SDK. No agent-specific integration required. Configuration examples for Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI and other local MCP clients are in the [client guide](https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/docs/clients.md).
 

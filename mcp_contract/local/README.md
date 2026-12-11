@@ -11,7 +11,7 @@ Chrome 120+, Python 3.11+ (3.12 recommended), a local stdio MCP client, your own
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\sb11-install.exe
+.\.venv\Scripts\chatautorun-install.exe
 ```
 
 ## Linux
@@ -19,7 +19,7 @@ py -3.12 -m venv .venv
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install .
-.venv/bin/sb11-install
+.venv/bin/chatautorun-install
 ```
 
 Run from the repository root. The installer registers the current-user native host and prints absolute executable paths and generic mcpServers configuration on current main. Merge the entry into your local MCP client configuration; preserve other settings. No administrator rights required. See [client-specific examples](../../docs/clients.md). For older preview releases, adapt the printed command array manually.
@@ -28,11 +28,11 @@ Open an existing saved ChatGPT conversation, refresh once after an extension upg
 
 Try: **Use SB11 to send "Reply with MCP WORKS only" to the connected ChatGPT conversation and return its answer.** Your MCP client should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
 
-Use sb11-check status (from the virtual environment) to confirm gateway_connected=true, the selected conversation_id and can_submit=true. Expect `response_capture_available=true` and `can_read_responses=true` with the matching companion. `provider_connected=false` is normal because the answer comes from visible DOM capture, not a provider API.
+Use chatautorun-check status (from the virtual environment) to confirm gateway_connected=true, the selected conversation_id and can_submit=true. Expect `response_capture_available=true` and `can_read_responses=true` with the matching companion. `provider_connected=false` is normal because the answer comes from visible DOM capture, not a provider API.
 
 ## Troubleshooting
 
-- Host not found/forbidden: run sb11-check diagnose. Disconnect, then rerun sb11-install --replace for the standard ID.
+- Host not found/forbidden: run chatautorun-check diagnose. Disconnect, then rerun chatautorun-install --replace for the standard ID.
 - Different trusted companion ID: independently verify the publisher and actual ID before explicitly using --extension-id ID --allow-custom-extension-id. No wildcard allowlist.
 - Chromium on Linux: pass --config with the actual absolute NativeMessagingHosts directory.
 - Disconnection, navigation, closure or restart: reapprove the exact saved tab. A grant does not automatically transfer to another conversation.
@@ -49,7 +49,7 @@ The default installer remains pinned to the internal public-key identity
 build and the previously verified legacy unpacked build may explicitly opt in:
 
 ```sh
-sb11-install --opencode-v1 --replace --allow-aimino-builds
+chatautorun-install --opencode-v1 --replace --allow-aimino-builds
 ```
 
 This registers exactly the internal ID, Store ID `mdfnoonpnelemjfahmdoalpikfjdlgpc`
@@ -62,4 +62,4 @@ or replacing the registration. Reload the selected extension and explicitly
 approve the intended conversation; authorization is not inherited across
 builds. To return to the single pinned identity, disconnect then run the same
 installer without `--allow-aimino-builds`. Never clear browser storage for this
-migration. `sb11-check diagnose` lists the registered allowed IDs.
+migration. `chatautorun-check diagnose` lists the registered allowed IDs.
