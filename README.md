@@ -2,7 +2,8 @@
 
 <p align="center">
   Let your AI agent talk to ChatGPT Web, wait for replies and act on feedback.<br>
-  <strong>Use your existing ChatGPT plan.</strong> No copy-paste. No extra OpenAI API key.
+  <strong>Batch image generation and multi-step workflows from your agent.</strong><br>
+  Use your existing ChatGPT plan. No copy-paste. No extra OpenAI API key.
 </p>
 
 <p align="center">
@@ -12,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops and prompt queues." width="100%">
+  <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops, prompt queues and batch image generation." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
@@ -27,6 +28,9 @@
   <tr>
     <td width="50%" valign="top"><strong>Coding</strong><br>Investigate this bug with <a href="https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt">GitHub context</a>, implement and test the fix.</td>
     <td width="50%" valign="top"><strong>Code review</strong><br>Ask ChatGPT to review my diff, verify findings and fix confirmed bugs.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><strong>Batch image generation</strong><br>Queue up to 10 image prompts per batch, then repeat waiting jobs up to 50 times. ChatGPT Web generates the images; your agent orchestrates the workflow.</td>
   </tr>
 </table>
 
