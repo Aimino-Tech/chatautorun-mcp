@@ -11,6 +11,27 @@ import re
 
 EXTENSION_PUBLIC_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnMuvyZ73bXguXsE7/wmmj07Mo+xmNUg2neoDP63/8gvu20u/UqZGF9WqkVYRkD2ehjbgw/947a/2D8oO07rdX88iibbwbZeJh3ZoS3SGl2wmaoQDz2K2WnUSDXAAOWlRhqFskQIkZZsRWdPM2pSzYp4iY9v6BQV4zz9gormaXc/GD/9uNhFsk6NDZ6y9tXJEhp9o37KuGW7L1NxMlrVMzyzXTN6obe9QQ4/2QaLsVPzw0uxGr4joFUX0gqrcxEhpWsyV4CFw2b5HgzLcFzIqlksiYGKNeCtl5paCS/RILH9HE4Ru6tKAeSX5bq/eLF+YX+PxM+koYfLH19X54Fv8bQIDAQAB"
 EXTENSION_ID = "dddpdehleflcpcdmecdoamdmkmgbkmhc"
+STORE_EXTENSION_ID = "mdfnoonpnelemjfahmdoalpikfjdlgpc"
+# Explicit compatibility for the previously verified Aimino internal unpack path.
+LEGACY_AIMINO_EXTENSION_ID = "edpdcopgonloboihpaejmfnkkikchdfj"
+AIMINO_BUILD_IDS = (EXTENSION_ID, STORE_EXTENSION_ID, LEGACY_AIMINO_EXTENSION_ID)
+
+def origin_for(extension_id):
+    if not isinstance(extension_id, str) or not re.fullmatch(r"[a-p]{32}", extension_id):
+        raise ValueError("invalid extension ID")
+    return "chrome-extension://" + extension_id + "/"
+
+def configured_origins(config):
+    primary = config["origin"]
+    origins = config.get("allowed_origins", [primary])
+    if (not isinstance(origins, list) or not 1 <= len(origins) <= len(AIMINO_BUILD_IDS)
+            or any(not isinstance(o, str) or not re.fullmatch(r"chrome-extension://[a-p]{32}/", o) for o in origins)
+            or len(set(origins)) != len(origins) or primary not in origins):
+        raise ValueError("invalid extension origins")
+    # Multi-origin mode is only for the three exact approved Aimino identities.
+    if len(origins) != 1 and set(origins) != {origin_for(i) for i in AIMINO_BUILD_IDS}:
+        raise ValueError("unsupported multi-origin configuration")
+    return tuple(origins)
 
 
 def extension_id_from_public_key(public_key: str = EXTENSION_PUBLIC_KEY) -> str:

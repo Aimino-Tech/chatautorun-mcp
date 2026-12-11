@@ -3,6 +3,7 @@ import argparse,json,os,queue,socket,struct,sys,threading
 from pathlib import Path
 from .portable import LIMIT,config,default_runtime,host_lock,write_private,server_request,server_response
 from .protocol import checked_request
+from .identity import configured_origins
 
 def native_exact(n):
     result=bytearray()
@@ -25,7 +26,7 @@ def native_write(value):
 
 def serve(runtime,origin):
     c,key=config(runtime)
-    if origin!=c["origin"]:raise PermissionError("extension origin mismatch")
+    if origin not in configured_origins(c):raise PermissionError("extension origin mismatch")
     actor=c["actor"];inbox=queue.Queue(maxsize=2);closed=threading.Event()
     events={};event_lock=threading.Lock()
     def reader():
@@ -48,6 +49,11 @@ def serve(runtime,origin):
         except (EOFError,ValueError,OSError,queue.Full):closed.set()
     threading.Thread(target=reader,daemon=True).start()
     with host_lock(runtime),socket.socket(socket.AF_INET,socket.SOCK_STREAM) as listener:
+        # Re-read after acquiring the exclusive lock to prevent stale config
+        # during an installer/host start race; no session may inherit a grant.
+        current,current_key=config(runtime)
+        if current!=c or current_key!=key or origin not in configured_origins(current):
+            raise PermissionError("extension binding changed during startup")
         if sys.platform=="win32":listener.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
         listener.bind(("127.0.0.1",0));listener.listen(4);listener.settimeout(.25)
         endpoint=runtime/"endpoint.json"

@@ -2,6 +2,7 @@
 import hmac,json,os,secrets,socket,stat,struct,sys,time
 from contextlib import contextmanager
 from pathlib import Path
+from .identity import configured_origins
 
 LIMIT=1024*1024
 def default_runtime():
@@ -63,7 +64,8 @@ def read_private(path,maxlen=4096):
 def config(runtime):
     check_private(runtime,True)
     c=json.loads(read_private(runtime/"config.json"))
-    if not isinstance(c,dict) or set(c)!={"actor","origin","key"}:raise ValueError("invalid config")
+    if not isinstance(c,dict) or set(c) not in ({"actor","origin","key"},{"actor","origin","key","allowed_origins"}):raise ValueError("invalid config")
+    configured_origins(c)
     key=bytes.fromhex(c["key"])
     if len(key)!=32:raise ValueError("invalid key")
     return c,key
