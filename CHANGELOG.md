@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Lead with coding outcomes, subscription value and automatic response waiting; add agent-led installation guide.
+
 - Branded CLI commands (chatautorun-mcp, chatautorun-install, chatautorun-check); existing sb11 commands remain available.
 - Benefit-first README and asymmetric hero illustration.
 
