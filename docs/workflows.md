@@ -20,7 +20,7 @@ Turn ChatGPT Web's image generator into a batch workflow. Queue up to 10 distinc
 
 To prepare a batch safely, pause the queue, submit the prompts, set repeats on the returned waiting jobs, then resume the queue. Set repeats before a job is first claimed.
 
-> Create a consistent campaign for a fictional product. Prepare 10 distinct scene prompts, pause the queue, submit them as one batch, set each waiting job to repeat 3 times, then resume. Keep the product, branding and visual style consistent across all prompt runs.
+> Create a consistent campaign for a fictional product. Prepare 10 distinct scene prompts, pause the queue, submit them as one batch, set each waiting job to 3 total runs (30 prompt runs overall), then resume. Keep the product, branding and visual style consistent across all prompt runs.
 
 ### 04 / Coding & architecture
 
