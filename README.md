@@ -6,13 +6,13 @@
 </p>
 
 <p align="center">
-  <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops and prompt queues." width="100%">
-</p>
-
-<p align="center">
   <a href="#quickstart"><img alt="Set up with your agent" src="https://img.shields.io/badge/Set%20up%20with%20your%20agent-0F766E?style=for-the-badge"></a>&nbsp;
   <a href="docs/clients.md"><img alt="Compatible clients" src="https://img.shields.io/badge/Compatible%20clients-334155?style=for-the-badge"></a>&nbsp;
   <a href="https://github.com/Aimino-Tech/chatautorun-mcp/releases"><img alt="Server preview" src="https://img.shields.io/badge/Server%20preview-334155?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops and prompt queues." width="100%">
 </p>
 
 ## Try it
