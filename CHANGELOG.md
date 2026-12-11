@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Broaden product messaging to writing, research and coding with a universal manual-relay pain point and matching before/after illustrations.
+
 - Lead with coding outcomes, subscription value and automatic response waiting; add agent-led installation guide.
 
 - Branded CLI commands (chatautorun-mcp, chatautorun-install, chatautorun-check); existing sb11 commands remain available.

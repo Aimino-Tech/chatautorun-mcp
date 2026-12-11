@@ -1,58 +1,66 @@
 # ChatAutoRun MCP
 
-**Let Claude Code, Cursor, Codex & Gemini CLI talk directly to ChatGPT Web.**
+**Stop being the human API between ChatGPT and your AI agent.**
 
-Save your coding allowance for building. Use your existing ChatGPT subscription and GitHub integration for debugging, cross-model code reviews and iterative work. Your agent asks, waits for the answer and acts on it automatically. No manual copy-paste or extra OpenAI API key.
+Let Claude Desktop, Claude Code, Cursor, Codex and Gemini CLI talk directly to ChatGPT Web. Your agent sends the prompt, waits for the answer and puts the feedback to work. Use the ChatGPT plan you already have for writing, research and coding.
 
-![ChatAutoRun MCP: use your existing ChatGPT subscription, get GitHub-aware feedback and automate the back-and-forth with your coding agent.](assets/mcp-workflow.svg)
+![Stop being the human API: replace manual copy-paste and waiting with direct agent-to-ChatGPT feedback loops, GitHub context and prompt queues.](assets/mcp-workflow.svg)
+
+**Free · Open source · Local-first · No extra OpenAI API key**
+
+[Let your agent set it up](#quickstart) · [See the workflows](#four-workflows-to-try) · [Download MCP](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview)
 
 [![MIT License](https://img.shields.io/badge/license-MIT-10B981)](LICENSE) [![MCP](https://img.shields.io/badge/MCP-local%20stdio-3B82F6)](docs/clients.md) [![CI](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml/badge.svg)](https://github.com/Aimino-Tech/chatautorun-mcp/actions/workflows/mcp-ci.yml)
 
-**Claude Code · Cursor · Codex · Gemini CLI · Cline · VS Code · any local stdio MCP client**
+## Two AI tools. One workflow.
 
-[Download MCP](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) · [Let your agent set it up](#quickstart) · [Explore workflows](#four-workflows-to-try)
+You ask one AI to write or build something, send its output to ChatGPT for a second opinion, wait, copy the answer back, and tell your agent to continue. Then you do it all again.
 
-## Stop being the human API between ChatGPT and your agent harness.
+ChatAutoRun handles that relay. Your agent can keep working through the feedback while you focus on the result.
 
-Already paying for ChatGPT and a coding agent? Architecture debates, code reviews and repeated editorial passes can consume your coding agent's allowance. Delegate suitable reasoning tasks to ChatGPT Web using your existing account. ChatAutoRun requires no additional OpenAI API key or paid relay.
+- **Less copy-paste and waiting.** Send prompts, wait for the corresponding answers and retrieve them directly from your agent.
+- **More value from your ChatGPT subscription.** Delegate suitable research and review tasks through ChatGPT Web instead of making additional OpenAI API calls.
+- **A second perspective on your work.** Get feedback on drafts, plans, code and experiments. Your agent can act on it and request another review.
 
-Your agent has a question for ChatGPT. You copy it into the browser, wait for the reply, paste it back into your harness and tell the agent to continue. Then you do it all again. ChatAutoRun replaces that manual relay: your agent sends the prompt, waits for the answer and retrieves it directly.
-
-Connect your GitHub repository through [ChatGPT's GitHub integration](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) for authorized repository context. Your coding agent can act on the feedback using its own editing and test tools.
-
-ChatGPT and coding-agent usage limits still apply; savings depend on your plans and workload. GitHub integration availability varies.
+Connect authorized repositories through [ChatGPT's GitHub integration](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) when available. Your existing plan limits apply; your agent may have separate usage costs.
 
 ## Four workflows to try
 
-### 01 / Deep coding & architecture
+### 01 / Writing & editing
 
-Stuck on a bug that spans multiple files? Let ChatGPT investigate the authorized repository, then have your coding agent implement and test the proposed fix.
+Your agent drafts an article, proposal or report. ChatGPT critiques the argument and clarity; your agent revises the actual file and requests another editorial pass. No coding required.
 
-> Ask ChatGPT to investigate the failing token-refresh test using our GitHub repo. Send the failure and what we tried, implement the suggested fix, run tests and report the results back.
+> Draft an article from my notes. Ask ChatGPT to challenge the hook, structure and clarity. Revise the draft using its feedback and request a final review.
 
-### 02 / Cross-model code & PR reviews
+### 02 / Research, planning & batch queues
 
-Get a different model's perspective before merging. Ask for concrete issues, verify the findings against the actual code and repair the confirmed bugs.
+Instead of sending each question yourself, queue up to 10 ordered prompts in your ChatGPT conversation. Your agent gathers the answers and turns them into a usable research brief.
 
-> Send my current diff to ChatGPT. Look for race conditions, security issues and missing regression tests. Verify each finding, fix confirmed issues and request a final review.
+> Queue five research questions about our competitors: positioning, pricing, weaknesses, user complaints and opportunities. Wait for the answers, verify the sources and save a prioritized research brief.
 
-### 03 / Iterative writing, specs & RFCs
+![Writing and coding example workflows: draft, critique and revise; investigate, implement and test.](assets/mcp-use-cases.svg)
 
-Let your agent draft the file, have ChatGPT critique it, and revise the actual document. Repeat with feedback until your stated quality criteria are met.
+### 03 / Coding & architecture
 
-> Draft docs/RFC-auth.md, ask ChatGPT for a critical review of clarity and missing requirements, revise the file, then request one more editorial pass.
+Stuck on a bug that spans multiple files? Let ChatGPT investigate the authorized GitHub repository. Your coding agent implements the proposed fix and tests it locally.
 
-### 04 / 10-step prompt queues & iterative experiments
+> Ask ChatGPT to investigate the failing token-refresh test using our connected GitHub repo. Send the error log and what we tried, implement the proposed fix and run the tests.
 
-Queue up to 10 ordered prompts for audits, test design, research or documentation. For adaptive tasks, your agent can decide on the next prompt after each answer.
+### 04 / Code & PR reviews
 
-> Queue an audit of auth, billing, webhooks, migrations and API. Wait for the results and compile a prioritized AUDIT.md with concrete next actions.
+Ask ChatGPT for a second opinion on changes before merging. Your agent verifies the findings, fixes confirmed issues and requests another review.
 
-Your agent performs edits and runs tests. ChatAutoRun handles prompt delivery, waiting and answer retrieval.
+> Send my current diff to ChatGPT. Look for concrete bugs, race conditions and missing regression tests. Verify each finding, fix real issues and run a final check.
+
+Your agent performs file edits, verification and follow-up decisions using its own tools. ChatAutoRun handles prompt delivery, waiting and answer retrieval.
+
+## Works with your favorite AI tools
+
+Claude Desktop · Claude Code · Cursor · Codex CLI · Gemini CLI · Cline · Roo Code · VS Code · OpenCode · any local stdio MCP client.
 
 ## Quickstart
 
-**Let your agent install and configure ChatAutoRun.** Paste this into your coding agent:
+**Let your agent install and configure ChatAutoRun.** Paste this into your local AI agent:
 
 > Follow https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/docs/AGENT_SETUP.md to install ChatAutoRun MCP, configure it for my MCP client and verify the connection to my approved ChatGPT tab.
 
@@ -85,3 +93,4 @@ The server returns correlated rendered assistant text, not authenticated API res
 For browser-only prompt queueing and repeat, see [ChatAutoRun OSS](https://github.com/Aimino-Tech/chatautorun-oss).
 
 Built by [Aimino](https://aimino.de/). Independent of OpenAI.
+
