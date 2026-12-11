@@ -45,6 +45,7 @@ class LocalRPC:
             if error=="REQUEST_ID_CONFLICT":raise RequestConflict()
             if error=="ROUTE_UNAVAILABLE":raise RouteChanged()
             if error in ("TOO_LATE","UNKNOWN","UNCERTAIN") and op=="cancel":return {"status":error.lower()}
+            if op in ("set_repeat","update_job","pause_queue","resume_queue","inspect_queue") and error in ("TOO_LATE","UNKNOWN","UNCERTAIN","INVALID_ARGUMENT","INVALID_REQUEST","QUEUE_UNAVAILABLE","QUEUE_FULL","PAUSE_NOT_OWNED"):return {"ok":False,"error":error}
             raise RuntimeError("queue unavailable")
         return result
 
@@ -84,6 +85,9 @@ class LocalQueue:
         return job_from((await self.rpc.call(actor,"enqueue",expected_binding=asdict(binding),
                       conversation_id=binding.conversation_id,request_id=request_id,digest=digest,prompt=prompt))["job"])
     async def get(self,actor,job_id):return job_from((await self.rpc.call(actor,"get",job_id=job_id))["job"])
+    async def update_job(self,actor,job_id,**fields):return await self.rpc.call(actor,"update_job",job_id=job_id,**fields)
+    async def queue_control(self,actor,op,conversation_id):return await self.rpc.call(actor,op,conversation_id=conversation_id)
+    async def set_repeat(self,actor,job_id,repeat_count):return await self.rpc.call(actor,"set_repeat",job_id=job_id,repeat_count=repeat_count)
     async def cancel_if_unclaimed(self,actor,job_id):return (await self.rpc.call(actor,"cancel",job_id=job_id))["status"]
     async def list_jobs(self,actor,binding,limit):return await self.rpc.call(actor,"list",expected_binding=asdict(binding),limit=limit)
     async def shared_response(self,actor,binding,job_id):return await self.rpc.call(actor,"shared_result",expected_binding=asdict(binding),job_id=job_id)

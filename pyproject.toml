@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sb11-local-mcp"
-version = "0.2.1"
+version = "0.2.2"
 description = "Open-source ChatGPT Web MCP server for local AI agents, prompt automation and response retrieval."
 readme = "README.pypi.md"
 keywords = ["mcp", "model-context-protocol", "chatgpt", "chatgpt-web", "ai-agents", "prompt-automation", "browser-automation", "local-first"]

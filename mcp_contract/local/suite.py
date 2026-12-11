@@ -4,11 +4,18 @@ from mcp.types import Tool,ToolAnnotations
 from mcp_contract.adapter import ident, valid_text, valid_binding, failure
 from mcp_contract.gateway import _response,_schema,_id
 
-EXTRA=("list_chats","submit_batch","list_jobs","wait_for_job","send_and_wait","send_and_get_response","wait_for_completion","send_and_wait_for_completion")
+EXTRA=("update_job","pause_queue","resume_queue","inspect_queue","set_repeat","list_chats","submit_batch","list_jobs","wait_for_job","send_and_wait","send_and_get_response","wait_for_completion","send_and_wait_for_completion")
 TOOLS_LOCAL={"get_status","submit_prompt","get_result","cancel_job",*EXTRA}
 def catalog():
     prompt={"type":"string","minLength":1,"maxLength":20000}
+    update_schema=_schema({"job_id":_id(),"prompt":prompt,"repeat_count":{"type":"integer","minimum":1,"maximum":50}})
+    update_schema["required"]=["job_id"];update_schema["anyOf"]=[{"required":["prompt"]},{"required":["repeat_count"]}]
     return [
+        Tool(name="update_job",description="Edit the prompt and/or set an absolute repeat count on the same waiting, never-claimed MCP job. Keeps its job ID and FIFO position. No duplicate job. An old submit request ID remains deduplicated against the original text.",inputSchema=update_schema,annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False)),
+        Tool(name="pause_queue",description="Pause future automated sends in the explicitly identified open saved ChatGPT chat. Does not interrupt an already claimed send or delete any items.",inputSchema=_schema({"conversation_id":_id()}),annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False)),
+        Tool(name="resume_queue",description="Resume a chat queue paused by MCP, without interrupting or overriding an independent user edit or recovery pause.",inputSchema=_schema({"conversation_id":_id()}),annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=True)),
+        Tool(name="inspect_queue",description="Read the ordered current queue of an explicitly identified open saved chat, including native entries, counts, pause state, submit availability and short prompt previews. No conversation history.",inputSchema=_schema({"conversation_id":_id()}),annotations=ToolAnnotations(readOnlyHint=True)),
+        Tool(name="set_repeat",description="Set the total repeat count (1–50) on ONE existing waiting MCP queue job before its first send claim. Retains the exact job ID, prompt, position and schedule. Does not create jobs or add to the count. Repeating the same call is idempotent while unclaimed. Returns TOO_LATE after the first claim. Final result is the last iteration's correlated reply.",inputSchema=_schema({"job_id":_id(),"repeat_count":{"type":"integer","minimum":1,"maximum":50}}),annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False)),
         Tool(name="list_chats",description="List open saved ChatGPT chats authorized by the profile-wide MCP grant. Use conversation_id to target a specific chat. No message content.",inputSchema=_schema({}),annotations=ToolAnnotations(readOnlyHint=True)),
         Tool(name="send_and_wait_for_completion",description="Submit once using a stable request ID and wait for the exact job's observed completed reply. Metadata only; no response text. Recover with wait_for_completion and the same job ID after timeout.",
              inputSchema=_schema({"conversation_id":_id(),"prompt":prompt,"request_id":_id(),"timeout_seconds":{"type":"integer","minimum":1,"maximum":120}}),
@@ -31,6 +38,33 @@ def catalog():
     ]
 
 async def execute(adapter,actor,name,args):
+    if name in ("pause_queue","resume_queue","inspect_queue"):
+        conv=args.get("conversation_id")
+        if not ident(conv):return _response(failure("INVALID_ARGUMENT"))
+        try:
+            r=await adapter.queue.queue_control(actor,name,conv)
+            if r.get("ok") and r.get("conversation_id")!=conv:return _response(failure("UNCERTAIN"))
+            return _response(r)
+        except Exception:return _response(failure("ROUTE_UNAVAILABLE"))
+    if name=="update_job":
+        job=args.get("job_id");fields={k:v for k,v in args.items() if k in ("prompt","repeat_count")}
+        if not ident(job) or not fields or set(args)-{"job_id","prompt","repeat_count"} or ("prompt" in fields and not valid_text(fields["prompt"],20000,80000)) or ("repeat_count" in fields and (type(fields["repeat_count"]) is not int or not 1<=fields["repeat_count"]<=50)):
+            return _response(failure("INVALID_ARGUMENT"))
+        try:
+            r=await adapter.queue.update_job(actor,job,**fields)
+            if r.get("ok") and (r.get("job_id")!=job or ("repeat_count" in fields and r.get("repeat_remaining")!=fields["repeat_count"])):
+                return _response(failure("UNCERTAIN"))
+            return _response(r)
+        except Exception:return _response(failure("QUEUE_UNAVAILABLE"))
+    if name=="set_repeat":
+        job,count=args.get("job_id"),args.get("repeat_count")
+        if not ident(job) or type(count) is not int or not 1<=count<=50:return _response(failure("INVALID_ARGUMENT"))
+        try:
+            r=await adapter.queue.set_repeat(actor,job,count)
+            if r.get("ok") and (r.get("job_id")!=job or r.get("repeat_total")!=count or r.get("repeat_remaining")!=count):
+                return _response(failure("UNCERTAIN"))
+            return _response(r)
+        except Exception:return _response(failure("QUEUE_UNAVAILABLE"))
     if name=="list_chats":
         try:return _response(await adapter.bridge.list_chats(actor))
         except Exception:return _response(failure("ROUTE_UNAVAILABLE"))
@@ -79,7 +113,7 @@ async def execute(adapter,actor,name,args):
             return _response({**failure("COMPLETION_UNAVAILABLE"),**identity,"job_id":job,"answer_available":False})
     if name=="get_status":
         value=await adapter.call(actor,name,args)
-        return _response({**value,"can_submit":bool(value.get("gateway_connected") and value.get("conversation_id")),
+        return _response({**value,"can_submit":bool(value.get("gateway_connected") and value.get("conversation_id") and value.get("can_submit",value.get("queue_status") not in ("paused","unknown"))),
                           "can_read_responses":value.get("provider_connected") is True or value.get("response_capture_available") is True})
     if name in ("send_and_wait","send_and_get_response"):
         strict=name=="send_and_get_response"

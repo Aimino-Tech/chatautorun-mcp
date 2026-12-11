@@ -91,3 +91,25 @@ class LocalSuite(unittest.IsolatedAsyncioTestCase):
         r=(await execute(Provider(),"actor","send_and_get_response",{"conversation_id":"a","request_id":"first","prompt":"prompt","timeout_seconds":3})).structuredContent
         self.assertTrue(r["answer_available"])
         self.assertEqual(r["answer"],"Synthetic verified answer")
+
+    async def test_edit_pause_repeat_tools_validate_and_route(self):
+        from mcp_contract.local.suite import catalog
+        from mcp_contract.local.protocol import checked_request
+        import json
+        class Queue:
+            def __init__(self):self.calls=[]
+            async def update_job(self,actor,job_id,**fields):
+                self.calls.append((actor,job_id,fields))
+                return {"ok":True,"job_id":job_id,"repeat_remaining":fields.get("repeat_count",1)}
+            async def queue_control(self,actor,op,conv):
+                self.calls.append((actor,op,conv));return {"ok":True,"conversation_id":conv}
+        f=Fake();f.queue=Queue()
+        for args in ({"job_id":"j"},{"job_id":"j","repeat_count":True},{"job_id":"j","prompt":""},{"job_id":"j","repeat_count":51}):
+            self.assertFalse((await execute(f,"actor","update_job",args)).structuredContent["ok"])
+        self.assertEqual(f.queue.calls,[])
+        args={"job_id":"j","prompt":"updated","repeat_count":5}
+        self.assertTrue((await execute(f,"actor","update_job",args)).structuredContent["ok"])
+        for op in ("pause_queue","resume_queue","inspect_queue"):
+            self.assertTrue((await execute(f,"actor",op,{"conversation_id":"chat-a"})).structuredContent["ok"])
+        self.assertEqual(checked_request(json.dumps({"actor":"actor","command":{"op":"update_job",**args}}),"actor")["repeat_count"],5)
+        self.assertIn("update_job",{t.name for t in catalog()})

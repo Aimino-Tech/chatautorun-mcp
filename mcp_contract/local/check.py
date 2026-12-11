@@ -34,6 +34,10 @@ def main():
     sub.add_parser("status")
     sub.add_parser("diagnose")
     sub.add_parser("chats")
+    repeat=sub.add_parser("repeat");repeat.add_argument("--job-id",required=True);repeat.add_argument("--count",required=True,type=int)
+    update=sub.add_parser("edit");update.add_argument("--job-id",required=True);update.add_argument("--prompt");update.add_argument("--count",type=int)
+    for op in ("pause","resume","queue"):
+        sub.add_parser(op).add_argument("--conversation",required=True)
     jobs=sub.add_parser("jobs");jobs.add_argument("--limit",type=int,default=20)
     wait=sub.add_parser("wait");wait.add_argument("--job-id",required=True);wait.add_argument("--seconds",type=int,default=15)
     for operation in ("submit","send-wait"):
@@ -50,11 +54,14 @@ def main():
         from .diagnose import diagnose
         print(json.dumps(diagnose(a.runtime or default_runtime(),a.actor),indent=2))
         return 0
-    tools={"chats":"list_chats","status":"get_status","submit":"submit_prompt","send-wait":"send_and_wait","result":"get_result","cancel":"cancel_job","jobs":"list_jobs","wait":"wait_for_job"}
+    tools={"edit":"update_job","pause":"pause_queue","resume":"resume_queue","queue":"inspect_queue","repeat":"set_repeat","chats":"list_chats","status":"get_status","submit":"submit_prompt","send-wait":"send_and_wait","result":"get_result","cancel":"cancel_job","jobs":"list_jobs","wait":"wait_for_job"}
     args={}
     if operation in ("submit","send-wait"):
         args={"conversation_id":a.conversation,"request_id":a.request_id,"prompt":a.prompt}
         if operation=="send-wait":args["timeout_seconds"]=a.seconds
+    elif operation in ("pause","resume","queue"):args={"conversation_id":a.conversation}
+    elif operation=="edit":args={"job_id":a.job_id,**({"prompt":a.prompt} if a.prompt is not None else {}),**({"repeat_count":a.count} if a.count is not None else {})}
+    elif operation=="repeat":args={"job_id":a.job_id,"repeat_count":a.count}
     elif operation=="jobs":args={"limit":a.limit}
     elif operation=="wait":args={"job_id":a.job_id,"timeout_seconds":a.seconds}
     elif operation in ("result","cancel"):args={"job_id":a.job_id}

@@ -63,3 +63,9 @@ enable the intended Chrome profile once; authorization is not inherited across
 builds. To return to the single pinned identity, disconnect then run the same
 installer without `--allow-aimino-builds`. Never clear browser storage for this
 migration. `chatautorun-check diagnose` lists the registered allowed IDs.
+
+### Repeat an existing waiting queue item
+
+Use `set_repeat(job_id, repeat_count)` (1–50) before the first send claim. This sets an absolute count on the same job, preserving its queue position, prompt and schedule. It does not enqueue copies. Use `list_jobs` to inspect repeat_total and repeat_remaining. The final result is the last iteration’s correlated reply. Already claimed jobs reject edits with TOO_LATE.
+
+Use `update_job(job_id, prompt?, repeat_count?)` to edit either or both before first claim; original submit ID remains reserved. Use `pause_queue(conversation_id)`, `resume_queue(conversation_id)`, and `inspect_queue(conversation_id)` to control future sends and inspect exact FIFO state. A pause does not cancel in-flight sends; resume only clears MCP-owned pauses. Blocking the MCP connection does not cancel queued work.
