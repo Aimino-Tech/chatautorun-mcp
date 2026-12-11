@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops, prompt queues and batch image generation." width="100%">
+  <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops and prompt queues." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
@@ -30,7 +30,7 @@
     <td width="50%" valign="top"><strong>Code review</strong><br>Ask ChatGPT to review my diff, verify findings and fix confirmed bugs.</td>
   </tr>
   <tr>
-    <td colspan="2"><strong>Batch image generation</strong><br>Queue up to 10 image prompts per batch, then repeat waiting jobs up to 50 times. ChatGPT Web generates the images; your agent orchestrates the workflow.</td>
+    <td colspan="2"><strong>Batch image generation</strong><br>Queue up to 10 image prompts per batch, with up to 50 total runs per waiting prompt. ChatGPT Web generates the images; your agent orchestrates the workflow.</td>
   </tr>
 </table>
 
