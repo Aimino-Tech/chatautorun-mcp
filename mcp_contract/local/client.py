@@ -66,7 +66,13 @@ class LocalBridge:
     async def selected(self,actor):
         try:return Binding(**(await self.rpc.call(actor,"status"))["binding"])
         except Exception:return None
-    async def current(self,actor,binding):return await self.selected(actor)==binding
+    async def selected_for(self,actor,conversation_id):
+        try:return Binding(**(await self.rpc.call(actor,"status",conversation_id=conversation_id))["binding"])
+        except Exception:return None
+    async def current(self,actor,binding):
+        try:return Binding(**(await self.rpc.call(actor,"status",expected_binding=asdict(binding)))["binding"])==binding
+        except Exception:return False
+    async def list_chats(self,actor):return await self.rpc.call(actor,"list_chats")
 
 class LocalQueue:
     def __init__(self,rpc):self.rpc=rpc

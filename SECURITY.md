@@ -1,6 +1,6 @@
 # Security
 
-The local MCP process uses stdio and an authenticated loopback connection to Chrome's native messaging host. The host accepts the configured local actor and registered extension origin. The extension requires explicit approval and binds the grant to a particular saved tab/document. Navigation, closing, disconnect or browser/extension restart requires reapproval.
+The local MCP process uses stdio and an authenticated loopback connection to Chrome's native messaging host. The host accepts the configured local actor and registered extension origin. The companion requires explicit profile-wide approval through **Allow all chats**. The permission persists locally until **Block all chats**; it allows the registered local MCP client to target all eligible open saved ChatGPT conversations in that Chrome profile. Each operation still verifies the exact route, tab and top-level document. Temporary/incognito chats, non-ChatGPT pages, ambiguous duplicates and stale document bindings are denied. Existing single-chat grants are not migrated to profile-wide consent. Revoking closes the native host; previously accepted queue jobs may continue.
 
 The installation key is kept in the current-user private runtime directory. Linux uses owner-only permissions; Windows uses user-only ACLs. Processes under the same OS user are inside the trust boundary. This is not a sandbox for untrusted local processes.
 

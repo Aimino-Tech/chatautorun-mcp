@@ -24,7 +24,7 @@ python3 -m venv .venv
 
 Run from the repository root. The installer registers the current-user native host and prints absolute executable paths and generic mcpServers configuration on current main. Merge the entry into your local MCP client configuration; preserve other settings. No administrator rights required. See [client-specific examples](../../docs/clients.md). For older preview releases, adapt the printed command array manually.
 
-Open an existing saved ChatGPT conversation, refresh once after an extension upgrade, open the companion popup, and explicitly Allow control. Restart your MCP client and list its MCP tools.
+Open the companion popup and select **Allow all chats** once for the current Chrome profile. Use `list_chats` to discover open saved ChatGPT conversations and pass the exact `conversation_id` for each job. Restart your MCP client and list its MCP tools.
 
 Try: **Use SB11 to send "Reply with MCP WORKS only" to the connected ChatGPT conversation and return its answer.** Your MCP client should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
 
@@ -35,7 +35,7 @@ Use chatautorun-check status (from the virtual environment) to confirm gateway_c
 - Host not found/forbidden: run chatautorun-check diagnose. Disconnect, then rerun chatautorun-install --replace for the standard ID.
 - Different trusted companion ID: independently verify the publisher and actual ID before explicitly using --extension-id ID --allow-custom-extension-id. No wildcard allowlist.
 - Chromium on Linux: pass --config with the actual absolute NativeMessagingHosts directory.
-- Disconnection, navigation, closure or restart: reapprove the exact saved tab. A grant does not automatically transfer to another conversation.
+- Chat navigation or closure invalidates only the affected document binding. Other open saved chats remain available. **Block all chats** revokes the profile grant; the explicit opt-in otherwise persists across browser and extension restarts. Previously queued jobs may continue; existing job receipts are never silently rebound to a replacement document.
 - Timeout: reuse the original request ID and exact prompt to reconcile; never automatically resend a new request. Queued jobs may continue after disconnection.
 
 Completion-only tools are also available when no answer text is needed. To update the installed package from a newer source snapshot, use the same virtual environment and `python -m pip install --upgrade .`, then restart the MCP client. The stable extension ID avoids re-registration when unchanged.
@@ -59,7 +59,7 @@ an Aimino-managed computer with the verified local build. Unknown IDs and
 wildcards are rejected; one exclusive native host session is permitted at a
 time. Finish the current queue and disconnect local control before upgrading
 or replacing the registration. Reload the selected extension and explicitly
-approve the intended conversation; authorization is not inherited across
+enable the intended Chrome profile once; authorization is not inherited across
 builds. To return to the single pinned identity, disconnect then run the same
 installer without `--allow-aimino-builds`. Never clear browser storage for this
 migration. `chatautorun-check diagnose` lists the registered allowed IDs.

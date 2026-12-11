@@ -4,11 +4,12 @@ from mcp.types import Tool,ToolAnnotations
 from mcp_contract.adapter import ident, valid_text, valid_binding, failure
 from mcp_contract.gateway import _response,_schema,_id
 
-EXTRA=("submit_batch","list_jobs","wait_for_job","send_and_wait","send_and_get_response","wait_for_completion","send_and_wait_for_completion")
+EXTRA=("list_chats","submit_batch","list_jobs","wait_for_job","send_and_wait","send_and_get_response","wait_for_completion","send_and_wait_for_completion")
 TOOLS_LOCAL={"get_status","submit_prompt","get_result","cancel_job",*EXTRA}
 def catalog():
     prompt={"type":"string","minLength":1,"maxLength":20000}
     return [
+        Tool(name="list_chats",description="List open saved ChatGPT chats authorized by the profile-wide MCP grant. Use conversation_id to target a specific chat. No message content.",inputSchema=_schema({}),annotations=ToolAnnotations(readOnlyHint=True)),
         Tool(name="send_and_wait_for_completion",description="Submit once using a stable request ID and wait for the exact job's observed completed reply. Metadata only; no response text. Recover with wait_for_completion and the same job ID after timeout.",
              inputSchema=_schema({"conversation_id":_id(),"prompt":prompt,"request_id":_id(),"timeout_seconds":{"type":"integer","minimum":1,"maximum":120}}),
              annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=True)),
@@ -20,7 +21,7 @@ def catalog():
         Tool(name="send_and_wait",description="Submit once with a stable request ID and poll the same job for up to 120 seconds total. Return the correlated final assistant text when the selected extension captures it; otherwise return explicit delivery/response-unavailable status. Never resubmit automatically.",
              inputSchema=_schema({"conversation_id":_id(),"prompt":prompt,"request_id":_id(),"timeout_seconds":{"type":"integer","minimum":1,"maximum":120}}),
              annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=True)),
-        Tool(name="submit_batch",description="Queue up to ten ordered prompts in the explicitly connected chat. Each item needs its own stable request ID. Stops at first error; earlier accepted jobs remain queued. No automatic retries or second scheduler.",
+        Tool(name="submit_batch",description="Queue up to ten ordered prompts in the explicitly targeted open chat. Each item needs its own stable request ID. Stops at first error; earlier accepted jobs remain queued. No automatic retries or second scheduler.",
              inputSchema=_schema({"conversation_id":_id(),"items":{"type":"array","minItems":1,"maxItems":10,"items":_schema({"request_id":_id(),"prompt":prompt})}}),
              annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=True)),
         Tool(name="list_jobs",description="List recent job IDs, request IDs and statuses in the selected chat. Metadata only, not conversation text.",
@@ -30,6 +31,9 @@ def catalog():
     ]
 
 async def execute(adapter,actor,name,args):
+    if name=="list_chats":
+        try:return _response(await adapter.bridge.list_chats(actor))
+        except Exception:return _response(failure("ROUTE_UNAVAILABLE"))
     if name in ("wait_for_completion","send_and_wait_for_completion"):
         sending=name=="send_and_wait_for_completion"
         job=args.get("job_id");seconds=args.get("timeout_seconds")
@@ -44,7 +48,11 @@ async def execute(adapter,actor,name,args):
         dispatched=False
         try:
             async with asyncio.timeout(seconds):
-                b=await adapter.bridge.selected(actor)
+                select_for=getattr(getattr(adapter,"bridge",None),"selected_for",None)
+                if sending:b=await select_for(actor,conv) if select_for else await adapter.bridge.selected(actor)
+                else:
+                    existing=await adapter.queue.get(actor,job)
+                    b=existing.binding if existing else None
                 if not valid_binding(b) or sending and b.conversation_id!=conv:
                     return _response(failure("ROUTE_UNAVAILABLE"))
                 if sending:
@@ -83,7 +91,12 @@ async def execute(adapter,actor,name,args):
         try:
             async with asyncio.timeout(seconds):
                 if strict:
-                    capability=await adapter.call(actor,"get_status",{})
+                    select_for=getattr(getattr(adapter,"bridge",None),"selected_for",None)
+                    if select_for:
+                        selected=await select_for(actor,conv)
+                        capability=await adapter.queue.status(actor,selected) if selected else {}
+                        capability={**capability,"ok":bool(selected),"conversation_id":selected.conversation_id if selected else None}
+                    else:capability=await adapter.call(actor,"get_status",{})
                     if capability.get("ok") is not True or capability.get("conversation_id")!=conv:
                         return _response({**failure("ROUTE_UNAVAILABLE"),**identity,"submitted":False,"answer_available":False})
                     if capability.get("provider_connected") is not True and capability.get("response_capture_available") is not True:

@@ -33,6 +33,7 @@ def main():
     sub=p.add_subparsers(dest="operation")
     sub.add_parser("status")
     sub.add_parser("diagnose")
+    sub.add_parser("chats")
     jobs=sub.add_parser("jobs");jobs.add_argument("--limit",type=int,default=20)
     wait=sub.add_parser("wait");wait.add_argument("--job-id",required=True);wait.add_argument("--seconds",type=int,default=15)
     for operation in ("submit","send-wait"):
@@ -49,7 +50,7 @@ def main():
         from .diagnose import diagnose
         print(json.dumps(diagnose(a.runtime or default_runtime(),a.actor),indent=2))
         return 0
-    tools={"status":"get_status","submit":"submit_prompt","send-wait":"send_and_wait","result":"get_result","cancel":"cancel_job","jobs":"list_jobs","wait":"wait_for_job"}
+    tools={"chats":"list_chats","status":"get_status","submit":"submit_prompt","send-wait":"send_and_wait","result":"get_result","cancel":"cancel_job","jobs":"list_jobs","wait":"wait_for_job"}
     args={}
     if operation in ("submit","send-wait"):
         args={"conversation_id":a.conversation,"request_id":a.request_id,"prompt":a.prompt}

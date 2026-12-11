@@ -227,7 +227,8 @@ class Adapter:
         previous = await self._lookup(actor, request_id, digest, conversation_id)
         if previous is not None:
             return previous
-        binding = await self._bounded(self.bridge.selected(actor))
+        select_for=getattr(self.bridge,"selected_for",None)
+        binding = await self._bounded(select_for(actor,conversation_id) if select_for else self.bridge.selected(actor))
         if not valid_binding(binding) or binding.conversation_id != conversation_id or not await self._current(actor, binding):
             return failure("ROUTE_UNAVAILABLE")
         try:
