@@ -10,24 +10,31 @@ Your agent drafts an article, proposal or report. ChatGPT critiques the argument
 
 ### 02 / Research, planning & batch queues
 
-Instead of sending each question yourself, queue up to 10 ordered prompts in your ChatGPT conversation. Your agent gathers the answers and turns them into a usable research brief.
+Instead of sending each question yourself, queue up to 10 ordered prompts in one batch in your ChatGPT conversation. Your agent gathers the answers and turns them into a usable research brief.
 
 > Queue five research questions about our competitors: positioning, pricing, weaknesses, user complaints and opportunities. Wait for the answers, verify the sources and save a prioritized research brief.
 
+### 03 / Batch image generation
 
-### 03 / Coding & architecture
+Turn ChatGPT Web's image generator into a batch workflow. Queue up to 10 distinct image prompts at once, or set a repeat count of 1–50 on a waiting job. The prompts run in order; ChatGPT Web generates and displays the images in the conversation.
+
+To prepare a batch safely, pause the queue, submit the prompts, set repeats on the returned waiting jobs, then resume the queue. Set repeats before a job is first claimed.
+
+> Create a consistent campaign for a fictional product. Prepare 10 distinct scene prompts, pause the queue, submit them as one batch, set each waiting job to repeat 3 times, then resume. Keep the product, branding and visual style consistent across all prompt runs.
+
+### 04 / Coding & architecture
 
 Stuck on a bug that spans multiple files? Let ChatGPT investigate the authorized GitHub repository. Your coding agent implements the proposed fix and tests it locally.
 
 > Ask ChatGPT to investigate the failing token-refresh test using our connected GitHub repo. Send the error log and what we tried, implement the proposed fix and run the tests.
 
-### 04 / Code & PR reviews
+### 05 / Code & PR reviews
 
 Ask ChatGPT for a second opinion on changes before merging. Your agent verifies the findings, fixes confirmed issues and requests another review.
 
 > Send my current diff to ChatGPT. Look for concrete bugs, race conditions and missing regression tests. Verify each finding, fix real issues and run a final check.
 
-Your agent performs file edits, verification and follow-up decisions using its own tools. ChatAutoRun handles prompt delivery, waiting and answer retrieval.
+Your agent performs file edits, verification and follow-up decisions using its own tools. ChatAutoRun handles prompt delivery, waiting and answer retrieval. Generated images remain in the ChatGPT conversation; MCP returns correlated rendered text and job status, not image files.
 
 ## Compatibility and control
 
