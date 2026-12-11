@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/mcp-workflow.svg" alt="Stop being the human API: connect Claude, Cursor, Codex or Gemini directly to ChatGPT Web for automated feedback loops and prompt queues." width="100%">
+  <img src="assets/mcp-workflow.svg" alt="An AI agent uses ChatAutoRun MCP to queue image prompts and repeat jobs in ChatGPT Web, producing an image batch." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
