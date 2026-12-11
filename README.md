@@ -1,14 +1,12 @@
 # ChatAutoRun MCP
 
-**Stop being the human API between ChatGPT and your AI agent.**
+**Stop being the human API.**
 
-Your agent sends prompts to ChatGPT Web, waits for replies and uses the feedback. No copy-paste. Your existing ChatGPT plan. No extra OpenAI API key.
+Let Claude Desktop, Claude Code, Cursor, Codex and Gemini CLI talk directly to ChatGPT Web. No copy-paste. Use your existing ChatGPT plan.
 
-![ChatAutoRun MCP — from manual copy-paste to direct AI collaboration](assets/mcp-workflow.svg)
+![ChatAutoRun MCP: from manual copy-paste to direct AI collaboration](assets/mcp-workflow.svg)
 
-Claude Desktop · Claude Code · Cursor · Codex · Gemini CLI · [any local stdio MCP client](docs/clients.md)
-
-**[Install with your agent](#quickstart)** · [Download](https://github.com/Aimino-Tech/chatautorun-mcp/releases)
+**[Get started](#quickstart)** · [Download](https://github.com/Aimino-Tech/chatautorun-mcp/releases) · [Any local stdio MCP client](docs/clients.md)
 
 ## Try these prompts
 
@@ -30,10 +28,10 @@ and verify the connection to my approved ChatGPT tab.
 
 Windows/Linux · Chrome · [MCP companion required; public release pending](docs/quickstart.md).
 
-[Manual setup](docs/quickstart.md) · [Client configs](docs/clients.md) · [Tools](docs/usage.md)
+[Manual setup](docs/quickstart.md) · [Clients](docs/clients.md) · [Tools](docs/usage.md)
 
 ---
 
-Free & open source · Local bridge · One approved conversation.
+Free & open source · Local bridge · No extra OpenAI API key.
 
-[MIT](LICENSE) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md) · [Issues](https://github.com/Aimino-Tech/chatautorun-mcp/issues) · [Aimino](https://aimino.de/)
+[MIT](LICENSE) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md) · [Aimino](https://aimino.de/)

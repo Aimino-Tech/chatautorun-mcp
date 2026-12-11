@@ -2,8 +2,6 @@
 
 Your local agent performs file edits, verification and follow-up decisions using its own tools. ChatAutoRun delivers prompts, waits for replies and returns correlated answers from one approved ChatGPT conversation.
 
-![Writing and coding example workflows](../assets/mcp-use-cases.svg)
-
 ### 01 / Writing & editing
 
 Your agent drafts an article, proposal or report. ChatGPT critiques the argument and clarity; your agent revises the actual file and requests another editorial pass. No coding required.

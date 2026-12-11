@@ -1,21 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="640" viewBox="0 0 1320 640" role="img" aria-labelledby="t d"><title id="t">Stop being the human API</title><desc id="d">Illustration comparing manual copy-paste relay with direct MCP prompts and answers between an AI agent and ChatGPT Web. Benefits: existing ChatGPT plan, writing and coding, ordered prompt batches.</desc><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080c14"/><stop offset="1" stop-color="#101c26"/></linearGradient><linearGradient id="card" x2="0" y2="1"><stop stop-color="#192333"/><stop offset="1" stop-color="#101721"/></linearGradient><linearGradient id="value" x2="1" y2="1"><stop stop-color="#12382f"/><stop offset="1" stop-color="#10241f"/></linearGradient><radialGradient id="glow"><stop stop-color="#2dd4bf" stop-opacity=".12"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient><marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0 0L10 5 0 10Z" fill="#65e4c4"/></marker><style>text{font-family:Inter,Arial,Helvetica,sans-serif;fill:#edf3f9}.k{font-size:15px;letter-spacing:2px;font-weight:700;fill:#78dfc4}.h{font-size:48px;font-weight:750;letter-spacing:-1.6px}.sub{font-size:22px;fill:#b5c5d5}.head{font-size:27px;font-weight:700;letter-spacing:-.4px}.body{font-size:20px;fill:#e2eaf3}.small{font-size:18px;fill:#b3c4d4}.label{font-size:14px;font-weight:700;letter-spacing:1.1px;fill:#85d9c5}.mono{font-family:Consolas,Menlo,monospace;font-size:17px;fill:#e5edf6}.muted{font-size:15px;fill:#92a7bb}</style></defs><rect width="1320" height="640" rx="22" fill="url(#bg)"/><circle cx="1095" cy="125" r="430" fill="url(#glow)"/>
-<text x="42" y="43" class="k" text-anchor="start" >CHATAUTORUN  /  CHATGPT WEB MCP</text><text x="42" y="99" class="h" text-anchor="start" >Stop being the human API.</text><text x="42" y="137" class="sub" text-anchor="start" >Your AI agent and ChatGPT can talk directly. Put both to work.</text>
-<rect x="42" y="170" width="790" height="415" rx="18" fill="url(#card)" stroke="#314557"/>
-<text x="66" y="203" class="label" text-anchor="start" style="fill:#c4a4a8">BEFORE  /  MANUAL RELAY</text>
-<rect x="66" y="218" width="742" height="114" rx="11" fill="#151a25" stroke="#3c3540"/>
-<rect x="82" y="232" width="174" height="58" rx="9" fill="#202a3a" stroke="#405067"/><text x="169" y="256" class="body" text-anchor="middle" >Your AI agent</text><text x="169" y="278" class="muted" text-anchor="middle" >Draft or build</text>
-<rect x="622" y="232" width="170" height="58" rx="9" fill="#182e2d" stroke="#3b6058"/><text x="707" y="256" class="body" text-anchor="middle" >ChatGPT</text><text x="707" y="278" class="muted" text-anchor="middle" >Review</text>
-<path d="M260 252H616M616 270H260" stroke="#9e7882" stroke-width="1.8" stroke-dasharray="4 5"/>
-<rect x="308" y="230" width="258" height="64" rx="10" fill="#34262d" stroke="#79515e"/><text x="437" y="255" class="label" text-anchor="middle" style="fill:#ffc0b8">YOU</text><text x="437" y="279" class="muted" text-anchor="middle" style="fill:#f4c6c2">Copy · Wait · Paste · Repeat</text>
-<text x="437" y="316" class="muted" text-anchor="middle" >Every feedback round needs your attention.</text>
-<text x="66" y="369" class="label" text-anchor="start" >AFTER  /  DIRECT FEEDBACK LOOP</text>
-<rect x="66" y="385" width="742" height="176" rx="11" fill="#101f23" stroke="#365e54"/>
-<rect x="82" y="410" width="222" height="90" rx="10" fill="#192536" stroke="#405067"/><text x="193" y="438" class="head" text-anchor="middle" >Your AI agent</text><text x="193" y="465" class="small" text-anchor="middle" >Draft · edit · execute</text><text x="193" y="485" class="muted" text-anchor="middle" >Claude · Cursor · Codex</text>
-<rect x="570" y="410" width="222" height="90" rx="10" fill="#17342f" stroke="#488172"/><text x="681" y="438" class="head" text-anchor="middle" >ChatGPT Web</text><text x="681" y="465" class="small" text-anchor="middle" >Reason · critique · review</text>
-<text x="437" y="421" class="label" text-anchor="middle" >CHATAUTORUN MCP</text><path d="M309 437H565" fill="none" stroke="#65e4c4" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow)"/><text x="437" y="453" class="muted" text-anchor="middle" >Send prompt</text><path d="M565 474H309" fill="none" stroke="#65e4c4" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow)"/><text x="437" y="493" class="muted" text-anchor="middle" >Return answer</text>
-<rect x="82" y="514" width="710" height="34" rx="8" fill="#193a32" stroke="#3c7766"/><text x="437" y="537" class="body" text-anchor="middle" style="font-weight:700;fill:#9eead6">↻  Refine the result with automatic follow-ups</text>
-<rect x="852" y="170" width="426" height="132" rx="16" fill="url(#value)" stroke="#397a67"/><text x="876" y="200" class="label" text-anchor="start" >SUBSCRIPTION VALUE</text><text x="876" y="242" class="head" text-anchor="start" style="font-size:34px;fill:#a5f2d4">Zero extra API keys</text><text x="876" y="274" class="small" text-anchor="start" >Use your existing ChatGPT plan.</text>
-<rect x="852" y="318" width="426" height="126" rx="16" fill="url(#card)" stroke="#314557"/><text x="876" y="348" class="label" text-anchor="start" >MORE USEFUL WORK</text><text x="876" y="387" class="head" text-anchor="start" >Writing · Research · Code</text><text x="876" y="417" class="small" text-anchor="start" >GitHub context and second opinions.</text>
-<rect x="852" y="460" width="426" height="125" rx="16" fill="url(#card)" stroke="#314557"/><text x="876" y="490" class="label" text-anchor="start" >BATCH AUTOMATION</text><text x="876" y="530" class="head" text-anchor="start" >Up to 10 queued prompts</text><text x="876" y="560" class="small" text-anchor="start" >One approved conversation.</text>
-<text x="660" y="618" class="muted" text-anchor="middle" >Local-first MCP · Your existing ChatGPT plan · No extra OpenAI API key</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="600" viewBox="0 0 1320 600" role="img" aria-labelledby="t d">
+<title id="t">Stop being the human API</title><desc id="d">Before: a person copies prompts and answers between an AI agent and ChatGPT. After: ChatAutoRun MCP exchanges prompts and answers directly. Use an existing ChatGPT plan for writing, research and coding, and queue up to ten prompts.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080c14"/><stop offset="1" stop-color="#101c26"/></linearGradient>
+<linearGradient id="card" x2="0" y2="1"><stop stop-color="#192333"/><stop offset="1" stop-color="#101721"/></linearGradient>
+<linearGradient id="value" x2="1" y2="1"><stop stop-color="#12382f"/><stop offset="1" stop-color="#10241f"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#2dd4bf" stop-opacity=".12"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+<marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0 0L10 5 0 10Z" fill="#65e4c4"/></marker>
+<style>text{font-family:Inter,Arial,Helvetica,sans-serif;fill:#edf3f9}.k{font-size:15px;letter-spacing:2px;font-weight:700;fill:#78dfc4}.h{font-size:52px;font-weight:750;letter-spacing:-1.6px}.sub{font-size:23px;fill:#b5c5d5}.head{font-size:27px;font-weight:700;letter-spacing:-.4px}.body{font-size:20px;fill:#e2eaf3}.small{font-size:18px;fill:#b3c4d4}.label{font-size:15px;font-weight:700;letter-spacing:1.2px;fill:#85d9c5}.muted{font-size:15px;fill:#a1b3c5}.node{font-size:25px;font-weight:700;letter-spacing:-.3px}.num{font-size:51px;font-weight:750;letter-spacing:-2px;fill:#a5f2d4}</style>
+</defs>
+<rect width="1320" height="600" rx="22" fill="url(#bg)"/><circle cx="1095" cy="125" r="430" fill="url(#glow)"/>
+<text x="42" y="43" class="k">CHATAUTORUN / CHATGPT WEB MCP</text>
+<text x="42" y="104" class="h">Stop being the human API.</text>
+<text x="42" y="142" class="sub">Connect your AI agent directly to ChatGPT Web.</text>
+<rect x="42" y="170" width="790" height="380" rx="18" fill="url(#card)" stroke="#314557"/>
+<!-- Before: one visible human bottleneck -->
+<text x="66" y="204" class="label" style="fill:#e3a8a8">BEFORE</text>
+<rect x="66" y="218" width="742" height="112" rx="12" fill="#151a25" stroke="#483841"/>
+<rect x="82" y="241" width="168" height="66" rx="10" fill="#202a3a" stroke="#405067"/>
+<text x="166" y="282" class="node" text-anchor="middle" style="font-size:23px">AI Agent</text>
+<path d="M253 274H305M569 274H621" stroke="#a27c87" stroke-width="2.5" stroke-dasharray="4 5"/>
+<rect x="308" y="232" width="258" height="84" rx="11" fill="#592b3a" stroke="#bd6876" stroke-width="1.5"/>
+<text x="437" y="264" text-anchor="middle" style="font-size:27px;font-weight:750;fill:#ffd5d1">YOU</text>
+<text x="437" y="292" class="small" text-anchor="middle" style="fill:#ffdcda">Copy · Paste · Wait</text>
+<rect x="624" y="241" width="168" height="66" rx="10" fill="#182e2d" stroke="#3b6058"/>
+<text x="708" y="282" class="node" text-anchor="middle" style="font-size:23px">ChatGPT</text>
+<!-- After: direct two-way bridge -->
+<text x="66" y="365" class="label">AFTER</text>
+<rect x="66" y="379" width="742" height="148" rx="12" fill="#102320" stroke="#386b5a"/>
+<rect x="82" y="394" width="225" height="81" rx="10" fill="#192536" stroke="#405067"/>
+<text x="194.5" y="427" class="node" text-anchor="middle">Your AI Agent</text>
+<text x="194.5" y="452" class="muted" text-anchor="middle">Claude · Cursor · Codex</text>
+<rect x="557" y="394" width="235" height="81" rx="10" fill="#17342f" stroke="#488172"/>
+<text x="674.5" y="427" class="node" text-anchor="middle">ChatGPT Web</text>
+<text x="674.5" y="452" class="muted" text-anchor="middle">GitHub · Reviews · Writing</text>
+<rect x="363" y="411" width="138" height="25" rx="12" fill="#214b3e" stroke="#4f997f"/>
+<text x="432" y="428" class="label" text-anchor="middle" style="font-size:13px;letter-spacing:.5px;fill:#baf2dc">Direct MCP</text>
+<path d="M315 444H548" fill="none" stroke="#65e4c4" stroke-width="2.8" marker-end="url(#arrow)"/>
+<path d="M548 458H315" fill="none" stroke="#65e4c4" stroke-width="2.8" marker-end="url(#arrow)"/>
+<rect x="82" y="487" width="710" height="29" rx="7" fill="#214b3e"/>
+<text x="437" y="508" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#baf2dc">↻ Automatic follow-ups</text>
+<!-- Three scannable benefit anchors -->
+<rect x="852" y="170" width="426" height="126" rx="16" fill="url(#value)" stroke="#397a67"/>
+<text x="876" y="199" class="label">SUBSCRIPTION VALUE</text>
+<text x="876" y="251" class="num">0</text>
+<text x="922" y="244" class="head" style="fill:#b9f4dc">extra API keys</text>
+<text x="876" y="277" class="small">Use your existing ChatGPT plan.</text>
+<rect x="852" y="310" width="426" height="113" rx="16" fill="url(#card)" stroke="#314557"/>
+<text x="876" y="338" class="label">ALL WORKFLOWS</text>
+<text x="876" y="374" class="head" style="font-size:29px">Writing · Research · Code</text>
+<text x="876" y="401" class="small">GitHub context &amp; second opinions.</text>
+<rect x="852" y="437" width="426" height="113" rx="16" fill="url(#card)" stroke="#314557"/>
+<text x="876" y="465" class="label">BATCH QUEUE</text>
+<text x="876" y="513" class="num" style="font-size:46px">10</text>
+<text x="943" y="508" class="head">prompts per batch</text>
+<text x="876" y="536" class="small">One approved ChatGPT tab.</text>
+<text x="660" y="578" class="muted" text-anchor="middle">Local-first MCP · Your existing ChatGPT plan · No extra API keys</text>
 </svg>
