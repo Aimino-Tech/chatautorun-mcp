@@ -5,7 +5,11 @@
 | `get_status` | Check the connected conversation and capture capability |
 | `send_and_get_response` | Submit once and return the correlated rendered answer, waiting up to 120 seconds; fails before sending if capture unavailable |
 | `submit_prompt` | Enqueue a single prompt |
-| `submit_batch` | Enqueue up to ten prompts in order; partial acceptance is possible |
+| `submit_batch` | Enqueue up to ten ordered prompts in one call; partial acceptance is possible |
+| `set_repeat` | Set 1–50 total runs on one waiting job before its first send claim |
+| `update_job` | Edit the prompt and/or set an absolute repeat count on the same waiting job |
+| `pause_queue` / `resume_queue` | Pause or resume automated sends in the selected conversation |
+| `inspect_queue` | Read the ordered queue and its current status |
 | `get_result` | Job status and captured answer if available |
 | `list_jobs` | Selected-conversation job metadata |
 | `cancel_job` | Cancel an unclaimed job |
@@ -13,6 +17,18 @@
 | `send_and_wait` | Submit once and wait for the same job's answer or explicit pending/unavailable status |
 | `wait_for_completion` | Wait for observed reply-completion metadata |
 | `send_and_wait_for_completion` | Submit once and wait for completion metadata |
+
+## Batch image-generation workflow
+
+For a controlled image batch:
+
+1. Call `pause_queue` for the target conversation.
+2. Call `submit_batch` with up to 10 ordered prompts. Give every item a unique, stable `request_id`.
+3. Use each accepted result's `job_id` with `set_repeat` (1–50 total runs), before that job is first claimed.
+4. Call `inspect_queue` to verify the order and repeat counts.
+5. Call `resume_queue`. Track each job with `get_result` or the completion tools.
+
+A repeat count is the total number of runs, not an additional number added to the first run. Repeating `set_repeat` with the same arguments is idempotent while the job remains unclaimed. Once a job has been claimed, the repeat setting is too late.
 
 Example `send_and_get_response` arguments:
 
