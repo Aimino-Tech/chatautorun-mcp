@@ -2,22 +2,22 @@
 
 **Stop being the human API between ChatGPT and your AI agent.**
 
-Let your agent ask ChatGPT Web, wait for replies and act on feedback. No copy-paste. Use your existing ChatGPT plan — no extra OpenAI API key.
+Your agent sends prompts to ChatGPT Web, waits for replies and uses the feedback. No copy-paste. Your existing ChatGPT plan. No extra OpenAI API key.
 
 ![ChatAutoRun MCP — from manual copy-paste to direct AI collaboration](assets/mcp-workflow.svg)
 
-Claude Desktop · Claude Code · Cursor · Codex · Gemini CLI · [any local MCP client (stdio)](docs/clients.md)
+Claude Desktop · Claude Code · Cursor · Codex · Gemini CLI · [any local stdio MCP client](docs/clients.md)
 
-**[Get started](#quickstart)** · [Download](https://github.com/Aimino-Tech/chatautorun-mcp/releases)
+**[Install with your agent](#quickstart)** · [Download](https://github.com/Aimino-Tech/chatautorun-mcp/releases)
 
-## What can you do?
+## Try these prompts
 
-- **Writing:** Draft → critique → revise.
-- **Research:** Queue up to 10 prompts → synthesize findings.
-- **Coding:** Investigate with [GitHub context](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) → implement → test.
-- **Code review:** Get a second opinion → verify → fix.
+- **Writing:** Ask ChatGPT to critique my draft, then revise it.
+- **Research:** Queue 10 research prompts and synthesize the findings.
+- **Coding:** Investigate this bug with [GitHub context](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt), then implement and test the fix.
+- **Review:** Ask ChatGPT to review my diff; verify and fix real bugs.
 
-[Example prompts](docs/workflows.md)
+[More workflows](docs/workflows.md)
 
 ## Quickstart
 
@@ -34,6 +34,6 @@ Windows/Linux · Chrome · [MCP companion required; public release pending](docs
 
 ---
 
-Local-first · One approved conversation · No cloud relay.
+Free & open source · Local bridge · One approved conversation.
 
-[MIT](LICENSE) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md) · [Issues](https://github.com/Aimino-Tech/chatautorun-mcp/issues) · Built by [Aimino](https://aimino.de/)
+[MIT](LICENSE) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md) · [Issues](https://github.com/Aimino-Tech/chatautorun-mcp/issues) · [Aimino](https://aimino.de/)
