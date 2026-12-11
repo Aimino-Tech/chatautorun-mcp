@@ -41,3 +41,25 @@ Use sb11-check status (from the virtual environment) to confirm gateway_connecte
 Completion-only tools are also available when no answer text is needed. To update the installed package from a newer source snapshot, use the same virtual environment and `python -m pip install --upgrade .`, then restart the MCP client. The stable extension ID avoids re-registration when unchanged.
 
 See [tool examples and uninstall](../../docs/usage.md), [security](../../SECURITY.md) and [release checks](../../docs/release.md).
+
+### Aimino three-build compatibility (explicit local opt-in)
+
+The default installer remains pinned to the internal public-key identity
+`dddpdehleflcpcdmecdoamdmkmgbkmhc`. Aimino operators with the known Store
+build and the previously verified legacy unpacked build may explicitly opt in:
+
+```sh
+sb11-install --opencode-v1 --replace --allow-aimino-builds
+```
+
+This registers exactly the internal ID, Store ID `mdfnoonpnelemjfahmdoalpikfjdlgpc`
+and legacy unpacked ID `edpdcopgonloboihpaejmfnkkikchdfj`. The legacy ID is a
+path-derived compatibility identity, not a signing key. Use this mode only on
+an Aimino-managed computer with the verified local build. Unknown IDs and
+wildcards are rejected; one exclusive native host session is permitted at a
+time. Finish the current queue and disconnect local control before upgrading
+or replacing the registration. Reload the selected extension and explicitly
+approve the intended conversation; authorization is not inherited across
+builds. To return to the single pinned identity, disconnect then run the same
+installer without `--allow-aimino-builds`. Never clear browser storage for this
+migration. `sb11-check diagnose` lists the registered allowed IDs.

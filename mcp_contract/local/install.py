@@ -3,7 +3,7 @@ import argparse,json,re,secrets,sys
 from pathlib import Path
 from .portable import default_runtime,init_runtime,config,write_private,host_lock
 from mcp_contract.adapter import ident
-from .identity import resolve_extension_id
+from .identity import resolve_extension_id, origin_for, configured_origins, AIMINO_BUILD_IDS
 
 HOST="de.aimino.sb11_queue"
 REG=chr(92).join(("Software","Google","Chrome","NativeMessagingHosts",HOST))
@@ -28,12 +28,15 @@ def register(manifest,config_dir,replace=False):
             raise FileExistsError("existing Chrome native host; use --replace after disconnect")
         target.write_bytes(manifest.read_bytes())
 
-def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",replace=False,launcher=None,opencode_v1=False,allow_custom_extension_id=False):
-    extension_id=resolve_extension_id(extension_id,allow_custom_extension_id)
+def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",replace=False,launcher=None,opencode_v1=False,allow_custom_extension_id=False,allow_aimino_builds=False):
+    if allow_aimino_builds and extension_id is not None and extension_id not in AIMINO_BUILD_IDS:
+        raise ValueError("unrecognized Aimino build ID")
+    extension_id=resolve_extension_id(extension_id,allow_custom_extension_id or allow_aimino_builds)
     runtime=runtime or default_runtime()
     if not ident(actor):raise ValueError("invalid actor")
     init_runtime(runtime)
-    origin="chrome-extension://"+extension_id+"/"
+    origin=origin_for(extension_id)
+    origins=[origin_for(i) for i in AIMINO_BUILD_IDS] if allow_aimino_builds else [origin]
     # Chrome runs the installed console executable directly. Custom Linux
     # QA runtime uses a disposable launcher; Windows uses default runtime.
     if launcher is None:
@@ -44,13 +47,15 @@ def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",r
         cf=runtime/"config.json"
         if cf.exists():
             old,_=config(runtime)
-            if (old["origin"],old["actor"])!=(origin,actor):
+            if (old["origin"],old["actor"],set(configured_origins(old)))!=(origin,actor,set(origins)):
                 if not replace:raise FileExistsError("existing binding; disconnect and use --replace")
                 old={"origin":origin,"actor":actor,"key":secrets.token_hex(32)}
         else:old={"origin":origin,"actor":actor,"key":secrets.token_hex(32)}
+        if allow_aimino_builds:old["allowed_origins"]=origins
+        else:old.pop("allowed_origins",None)
         manifest=runtime/(HOST+".json")
         write_private(manifest,json.dumps({"name":HOST,"description":"SB11 local queue bridge",
-            "path":str(launcher),"type":"stdio","allowed_origins":[origin]},indent=2).encode())
+            "path":str(launcher),"type":"stdio","allowed_origins":origins},indent=2).encode())
         write_private(cf,json.dumps(old).encode())
         register(manifest,config_dir or Path.home()/".config/google-chrome/NativeMessagingHosts",replace)
     command=[str(Path(sys.executable).parent/("sb11-mcp.exe" if sys.platform=="win32" else "sb11-mcp")),"--runtime",str(runtime),"--actor",actor]
@@ -61,10 +66,11 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--extension-id",help="Defaults to the stable ID pinned in the SB11 MCP dev.9 extension manifest.")
     p.add_argument("--allow-custom-extension-id",action="store_true",help="Allow an intentionally different extension ID for a custom build.")
+    p.add_argument("--allow-aimino-builds",action="store_true",help="Explicitly allow the three known Aimino build IDs; one active owner-approved session only.")
     p.add_argument("--actor",default="local-owner")
     p.add_argument("--replace",action="store_true")
     p.add_argument("--opencode-v1",action="store_true",help="print OpenCode 1.x configuration")
     p.add_argument("--config",type=Path,help="Linux Chrome NativeMessagingHosts directory")
     a=p.parse_args()
-    install(a.extension_id,default_runtime(),a.config,a.actor,a.replace,opencode_v1=a.opencode_v1,allow_custom_extension_id=a.allow_custom_extension_id)
+    install(a.extension_id,default_runtime(),a.config,a.actor,a.replace,opencode_v1=a.opencode_v1,allow_custom_extension_id=a.allow_custom_extension_id,allow_aimino_builds=a.allow_aimino_builds)
 if __name__=="__main__":main()

@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 from .portable import config,read_private,exchange
 from .install import REG,HOST
-from .identity import EXTENSION_ID
+from .identity import EXTENSION_ID, configured_origins
 
 def diagnose(runtime,actor):
     out={"platform":sys.platform,"runtime":str(runtime),"config":"missing","registry":{},"native_executable":False,"endpoint_present":False,"transport":"not-tested","expected_extension_id":EXTENSION_ID}
@@ -11,14 +11,16 @@ def diagnose(runtime,actor):
         c,_=config(runtime)
         out["config"]="ok";out["extension_origin"]=c["origin"];out["actor_matches"]=c["actor"]==actor
         out["registered_extension_id"]=c["origin"].removeprefix("chrome-extension://").removesuffix("/")
-        out["extension_id_matches"]=c["origin"]=="chrome-extension://"+EXTENSION_ID+"/"
+        origins=configured_origins(c)
+        out["allowed_extension_ids"]=[o.removeprefix("chrome-extension://").removesuffix("/") for o in origins]
+        out["extension_id_matches"]=EXTENSION_ID in out["allowed_extension_ids"]
     except Exception as e:
         out["config"]=type(e).__name__;return out
     manifest=runtime/(HOST+".json")
     try:
         m=json.loads(read_private(manifest))
         out["native_executable"]=Path(m["path"]).is_file()
-        out["manifest_origin_matches"]=m["allowed_origins"]==[c["origin"]]
+        out["manifest_origin_matches"]=isinstance(m["allowed_origins"],list) and len(m["allowed_origins"])==len(origins) and set(m["allowed_origins"])==set(origins)
     except Exception as e:out["manifest_error"]=type(e).__name__
     if sys.platform=="win32":
         import winreg as w
