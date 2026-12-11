@@ -12,11 +12,11 @@ Save your coding allowance for building. Use your existing ChatGPT subscription 
 
 [Download MCP](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) · [Let your agent set it up](#quickstart) · [Explore workflows](#four-workflows-to-try)
 
-## Stop being the middleman between your AI tools.
+## Stop being the human API between ChatGPT and your agent harness.
 
 Already paying for ChatGPT and a coding agent? Architecture debates, code reviews and repeated editorial passes can consume your coding agent's allowance. Delegate suitable reasoning tasks to ChatGPT Web using your existing account. ChatAutoRun requires no additional OpenAI API key or paid relay.
 
-The other problem is the waiting. Your agent asks ChatGPT a question, you wait for its answer, paste it back and tell your agent to continue. ChatAutoRun lets the agent send the question, wait for the corresponding answer and retrieve it itself.
+Your agent has a question for ChatGPT. You copy it into the browser, wait for the reply, paste it back into your harness and tell the agent to continue. Then you do it all again. ChatAutoRun replaces that manual relay: your agent sends the prompt, waits for the answer and retrieves it directly.
 
 Connect your GitHub repository through [ChatGPT's GitHub integration](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) for authorized repository context. Your coding agent can act on the feedback using its own editing and test tools.
 
