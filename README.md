@@ -2,9 +2,11 @@
 
 **Stop being the human API.**
 
-Let Claude Desktop, Claude Code, Cursor, Codex and Gemini CLI talk directly to ChatGPT Web. No copy-paste. Use your existing ChatGPT plan.
+Connect your AI agent directly to ChatGPT Web. It sends prompts, waits for replies and uses the feedback. No copy-paste. Your existing ChatGPT plan.
 
 ![ChatAutoRun MCP: from manual copy-paste to direct AI collaboration](assets/mcp-workflow.svg)
+
+Claude Desktop · Claude Code · Cursor · Codex · Gemini CLI
 
 **[Get started](#quickstart)** · [Download](https://github.com/Aimino-Tech/chatautorun-mcp/releases) · [Any local stdio MCP client](docs/clients.md)
 
