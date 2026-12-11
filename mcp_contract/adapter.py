@@ -205,6 +205,7 @@ class Adapter:
                 "queue_status": q.get("status") if q.get("status") in
                 ("idle", "queued", "paused", "sending", "unknown") else "unknown",
                 "can_submit": q.get("can_submit") is True if "can_submit" in q else q.get("status") in ("idle","queued","sending") and type(count) is int and count<100,
+                "can_dispatch": q.get("can_dispatch") is True if "can_dispatch" in q else q.get("status") in ("idle","queued","sending"),
                 "queue_count": count if type(count) is int and 0 <= count <= 100 else None}
 
     async def _lookup(self, actor, request_id, digest, conversation_id):

@@ -23,7 +23,9 @@ def create_server(path: Path, actor: str, portable=False, exported=None):
     async def list_tools():
         tools=domain.extend_catalog([])
         for t in tools:
-            if t.name=="get_status":t.description="Read local queue and response-capture capability. provider_connected reports an authenticated API provider; response_capture_available reports the separate rendered-DOM answer channel. can_read_responses is true when either is available."
+            if t.name=="get_status":
+                t.inputSchema={"type":"object","properties":{"conversation_id":{"type":"string","minLength":1,"maxLength":220}},"additionalProperties":False}
+                t.description="Read local queue and response-capture capability. provider_connected reports an authenticated API provider; response_capture_available reports the separate rendered-DOM answer channel. can_read_responses is true when either is available."
             if t.name=="get_result":t.description="Read exact job status and, when captured, its correlated assistant answer. Inspect source and verified_provider_response before treating it as provider-authenticated."
         return tools+suite.catalog()+(snapshot.tools() if exported is not None else [])
     @server.call_tool(validate_input=True)

@@ -69,3 +69,7 @@ migration. `chatautorun-check diagnose` lists the registered allowed IDs.
 Use `set_repeat(job_id, repeat_count)` (1–50) before the first send claim. This sets an absolute count on the same job, preserving its queue position, prompt and schedule. It does not enqueue copies. Use `list_jobs` to inspect repeat_total and repeat_remaining. The final result is the last iteration’s correlated reply. Already claimed jobs reject edits with TOO_LATE.
 
 Use `update_job(job_id, prompt?, repeat_count?)` to edit either or both before first claim; original submit ID remains reserved. Use `pause_queue(conversation_id)`, `resume_queue(conversation_id)`, and `inspect_queue(conversation_id)` to control future sends and inspect exact FIFO state. A pause does not cancel in-flight sends; resume only clears MCP-owned pauses. Blocking the MCP connection does not cancel queued work.
+
+Both `get_status` and `list_jobs` accept an optional explicit `conversation_id`; a missing or ambiguous target fails closed rather than falling back to the active chat.
+
+A regular pause holds dispatch, not enqueue. Pause, submit once, set_repeat, then resume to configure a repeat without a send race. can_submit indicates enqueue availability; can_dispatch is false during a pause.

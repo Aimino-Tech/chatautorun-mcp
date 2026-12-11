@@ -10,6 +10,8 @@ def catalog():
     prompt={"type":"string","minLength":1,"maxLength":20000}
     update_schema=_schema({"job_id":_id(),"prompt":prompt,"repeat_count":{"type":"integer","minimum":1,"maximum":50}})
     update_schema["required"]=["job_id"];update_schema["anyOf"]=[{"required":["prompt"]},{"required":["repeat_count"]}]
+    jobs_schema=_schema({"limit":{"type":"integer","minimum":1,"maximum":100},"conversation_id":_id()})
+    jobs_schema["required"]=["limit"]
     return [
         Tool(name="update_job",description="Edit the prompt and/or set an absolute repeat count on the same waiting, never-claimed MCP job. Keeps its job ID and FIFO position. No duplicate job. An old submit request ID remains deduplicated against the original text.",inputSchema=update_schema,annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False)),
         Tool(name="pause_queue",description="Pause future automated sends in the explicitly identified open saved ChatGPT chat. Does not interrupt an already claimed send or delete any items.",inputSchema=_schema({"conversation_id":_id()}),annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False)),
@@ -31,8 +33,8 @@ def catalog():
         Tool(name="submit_batch",description="Queue up to ten ordered prompts in the explicitly targeted open chat. Each item needs its own stable request ID. Stops at first error; earlier accepted jobs remain queued. No automatic retries or second scheduler.",
              inputSchema=_schema({"conversation_id":_id(),"items":{"type":"array","minItems":1,"maxItems":10,"items":_schema({"request_id":_id(),"prompt":prompt})}}),
              annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=True)),
-        Tool(name="list_jobs",description="List recent job IDs, request IDs and statuses in the selected chat. Metadata only, not conversation text.",
-             inputSchema=_schema({"limit":{"type":"integer","minimum":1,"maximum":100}}),annotations=ToolAnnotations(readOnlyHint=True)),
+        Tool(name="list_jobs",description="List recent MCP job IDs and statuses in an explicit conversation_id, or the selected chat if omitted. Use inspect_queue for the full native FIFO.",
+             inputSchema=jobs_schema,annotations=ToolAnnotations(readOnlyHint=True)),
         Tool(name="wait_for_job",description="Wait up to 20 seconds for a job to leave queued/sending. Awaiting_result or uncertain is not an assistant answer. Call again only if needed.",
              inputSchema=_schema({"job_id":_id(),"timeout_seconds":{"type":"integer","minimum":1,"maximum":20}}),annotations=ToolAnnotations(readOnlyHint=True))
     ]
@@ -112,7 +114,17 @@ async def execute(adapter,actor,name,args):
         except Exception:
             return _response({**failure("COMPLETION_UNAVAILABLE"),**identity,"job_id":job,"answer_available":False})
     if name=="get_status":
-        value=await adapter.call(actor,name,args)
+        if "conversation_id" in args:
+            conv=args["conversation_id"]
+            if not ident(conv) or set(args)!={"conversation_id"}:return _response(failure("INVALID_ARGUMENT"))
+            try:
+                b=await adapter.bridge.selected_for(actor,conv)
+                if not valid_binding(b) or b.conversation_id!=conv:return _response(failure("ROUTE_UNAVAILABLE"))
+                q=await adapter.queue.status(actor,b)
+                if not await adapter.bridge.current(actor,b) or q.get("binding")!=dict(session_id=b.session_id,tab_id=b.tab_id,conversation_id=b.conversation_id,document_id=b.document_id):return _response(failure("ROUTE_UNAVAILABLE"))
+                value={"ok":True,"gateway_connected":True,"conversation_id":conv,"session_id":b.session_id,"tab_id":b.tab_id,"extension_version":q.get("extension_version"),"queue_status":q.get("status"),"queue_count":q.get("count"),"can_submit":q.get("can_submit") is True,"can_dispatch":q.get("can_dispatch") is True,"provider_connected":q.get("provider_connected") is True,"response_capture_available":q.get("response_capture_available") is True,"response_capture_mode":q.get("response_capture_mode")}
+            except Exception:return _response(failure("ROUTE_UNAVAILABLE"))
+        else:value=await adapter.call(actor,name,args)
         return _response({**value,"can_submit":bool(value.get("gateway_connected") and value.get("conversation_id") and value.get("can_submit",value.get("queue_status") not in ("paused","unknown"))),
                           "can_read_responses":value.get("provider_connected") is True or value.get("response_capture_available") is True})
     if name in ("send_and_wait","send_and_get_response"):
@@ -182,9 +194,12 @@ async def execute(adapter,actor,name,args):
         limit=args.get("limit")
         if type(limit) is not int or not 1<=limit<=100:return _response(failure("INVALID_ARGUMENT"))
         try:
-            b=await adapter.bridge.selected(actor)
-            if not valid_binding(b):return _response(failure("ROUTE_UNAVAILABLE"))
+            conv=args.get("conversation_id")
+            if "conversation_id" in args and not ident(conv):return _response(failure("INVALID_ARGUMENT"))
+            b=await adapter.bridge.selected_for(actor,conv) if conv else await adapter.bridge.selected(actor)
+            if not valid_binding(b) or (conv and b.conversation_id!=conv):return _response(failure("ROUTE_UNAVAILABLE"))
             value=await adapter.queue.list_jobs(actor,b,limit)
+            if value.get("conversation_id")!=b.conversation_id:return _response(failure("ROUTE_UNAVAILABLE"))
             if not await adapter.bridge.current(actor,b):return _response(failure("ROUTE_UNAVAILABLE"))
             return _response(value)
         except Exception:return _response(failure("QUEUE_UNAVAILABLE"))

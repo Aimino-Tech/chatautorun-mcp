@@ -31,14 +31,14 @@ def main():
     group.add_argument("--runtime",type=Path)
     p.add_argument("--actor",default="local-owner")
     sub=p.add_subparsers(dest="operation")
-    sub.add_parser("status")
+    sub.add_parser("status").add_argument("--conversation")
     sub.add_parser("diagnose")
     sub.add_parser("chats")
     repeat=sub.add_parser("repeat");repeat.add_argument("--job-id",required=True);repeat.add_argument("--count",required=True,type=int)
     update=sub.add_parser("edit");update.add_argument("--job-id",required=True);update.add_argument("--prompt");update.add_argument("--count",type=int)
     for op in ("pause","resume","queue"):
         sub.add_parser(op).add_argument("--conversation",required=True)
-    jobs=sub.add_parser("jobs");jobs.add_argument("--limit",type=int,default=20)
+    jobs=sub.add_parser("jobs");jobs.add_argument("--limit",type=int,default=20);jobs.add_argument("--conversation")
     wait=sub.add_parser("wait");wait.add_argument("--job-id",required=True);wait.add_argument("--seconds",type=int,default=15)
     for operation in ("submit","send-wait"):
         send=sub.add_parser(operation)
@@ -62,7 +62,8 @@ def main():
     elif operation in ("pause","resume","queue"):args={"conversation_id":a.conversation}
     elif operation=="edit":args={"job_id":a.job_id,**({"prompt":a.prompt} if a.prompt is not None else {}),**({"repeat_count":a.count} if a.count is not None else {})}
     elif operation=="repeat":args={"job_id":a.job_id,"repeat_count":a.count}
-    elif operation=="jobs":args={"limit":a.limit}
+    elif operation=="status" and getattr(a,"conversation",None):args={"conversation_id":a.conversation}
+    elif operation=="jobs":args={"limit":a.limit,**({"conversation_id":a.conversation} if a.conversation else {})}
     elif operation=="wait":args={"job_id":a.job_id,"timeout_seconds":a.seconds}
     elif operation in ("result","cancel"):args={"job_id":a.job_id}
     r=asyncio.run(call(a.socket or a.runtime or default_runtime(),a.actor,tools[operation],args,a.socket is None))

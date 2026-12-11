@@ -113,3 +113,23 @@ class LocalSuite(unittest.IsolatedAsyncioTestCase):
             self.assertTrue((await execute(f,"actor",op,{"conversation_id":"chat-a"})).structuredContent["ok"])
         self.assertEqual(checked_request(json.dumps({"actor":"actor","command":{"op":"update_job",**args}}),"actor")["repeat_count"],5)
         self.assertIn("update_job",{t.name for t in catalog()})
+
+    async def test_explicit_status_and_jobs_do_not_use_active_chat(self):
+        from mcp_contract.adapter import Binding
+        from dataclasses import asdict
+        b=Binding(session_id="s",tab_id="t",conversation_id="target",document_id="d")
+        class Bridge:
+            async def selected_for(self,actor,conv):return b if conv=="target" else None
+            async def selected(self,actor):raise AssertionError("active chat must not be used")
+            async def current(self,actor,binding):return binding==b
+        class Queue:
+            async def status(self,actor,binding):return {"binding":asdict(binding),"status":"paused","count":3,"can_submit":False}
+            async def list_jobs(self,actor,binding,limit):return {"ok":True,"conversation_id":binding.conversation_id,"jobs":[]}
+        f=Fake();f.bridge=Bridge();f.queue=Queue()
+        r=(await execute(f,"actor","get_status",{"conversation_id":"target"})).structuredContent
+        self.assertEqual(r["conversation_id"],"target");self.assertFalse(r["can_submit"]);self.assertEqual(r["queue_count"],3)
+        r=(await execute(f,"actor","list_jobs",{"conversation_id":"target","limit":10})).structuredContent
+        self.assertEqual(r["conversation_id"],"target")
+        for op,args in (("get_status",{}),("list_jobs",{"limit":10})):
+            r=(await execute(f,"actor",op,{"conversation_id":"missing",**args})).structuredContent
+            self.assertEqual(r["error"],"ROUTE_UNAVAILABLE")
