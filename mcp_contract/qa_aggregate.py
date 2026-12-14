@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import re
 from .digital_twin import (verify_probe_output, verify_recovery_output,
-                           verify_capacity_output, verify_streaming_output)
+                           verify_capacity_output, verify_streaming_output,
+                           verify_capture_output, verify_persistent_composer_output)
 from .local.suite import TOOLS_LOCAL
 from .local.snapshot import NAMES
 
@@ -53,12 +54,24 @@ def qualify(root, mcp, sb11):
         checks=verify_probe_output(read("native-1.log"),version)
         checks.update(recovery_checks=verify_recovery_output(read("recovery-1.log"),version),
                       capacity_checks=verify_capacity_output(read("capacity-1.log"),version),
-                      streaming_checks=verify_streaming_output(read("streaming-1.log"),version))
+                      streaming_checks=verify_streaming_output(read("streaming-1.log"),version),
+                      capture_checks=verify_capture_output(read("capture-1.log")),
+                      persistent_checks=verify_persistent_composer_output(read("persistent-1.log")))
         require(all(run.get(k)==v for k,v in checks.items()), f"{d.name}: log/receipt mismatch")
-        require(all(type(checks[k]) is int and checks[k]>0 for k in ("checks","recovery_checks","capacity_checks","streaming_checks")),f"{d.name}: empty checks")
+        require(all(type(checks[k]) is int and checks[k]>0 for k in ("checks","recovery_checks","capacity_checks","streaming_checks","capture_checks","persistent_checks")),f"{d.name}: empty checks")
         summary.append({"repetition":d.name,"run_id":run_id,"contract_tests":int(counts[0]),**checks})
-    return {"status":"PASS","mcp_revision":mcp,"sb11_revision":sb11,
-            "package_sha256":common[-1],"sb11_version":common[-2],"runs":summary}
+    totals = {
+        "contract_test_executions": sum(x["contract_tests"] for x in summary),
+        "native_checks": sum(x["checks"] for x in summary),
+        "recovery_checks": sum(x["recovery_checks"] for x in summary),
+        "capacity_checks": sum(x["capacity_checks"] for x in summary),
+        "streaming_checks": sum(x["streaming_checks"] for x in summary),
+        "capture_checks": sum(x["capture_checks"] for x in summary),
+        "persistent_checks": sum(x["persistent_checks"] for x in summary),
+    }
+    totals["all_e2e_checks"] = sum(v for k,v in totals.items() if k.endswith("_checks"))
+    return {"schema_version":2,"status":"PASS","mcp_revision":mcp,"sb11_revision":sb11,
+            "package_sha256":common[-1],"sb11_version":common[-2],"totals":totals,"runs":summary}
 
 
 def main():

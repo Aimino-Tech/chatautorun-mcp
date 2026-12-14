@@ -147,3 +147,23 @@ class EvidenceVerificationTest(unittest.TestCase):
             r=subprocess.run([sys.executable,"-O","-m","mcp_contract.digital_twin","--sb11-root",d],capture_output=True,text=True,timeout=10)
             self.assertEqual(r.returncode,2)
             self.assertIn("optimization disables browser assertions",r.stderr)
+
+
+class CaptureEvidenceVerificationTest(unittest.TestCase):
+    def test_requires_exactly_one_capture_clone_pass(self):
+        from mcp_contract.digital_twin import verify_capture_output
+        self.assertEqual(verify_capture_output("CAPTURE_CLONE_E2E_PASS"), 1)
+        for value in ("", "CAPTURE_CLONE_E2E_PASS\nCAPTURE_CLONE_E2E_PASS",
+                      "FAIL CAPTURE_CLONE_E2E_PASS"):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                verify_capture_output(value)
+
+
+class PersistentComposerEvidenceVerificationTest(unittest.TestCase):
+    def test_requires_exactly_one_persistent_composer_pass(self):
+        from mcp_contract.digital_twin import verify_persistent_composer_output
+        self.assertEqual(verify_persistent_composer_output("PERSISTENT_COMPOSER_TWIN_PASS"), 1)
+        for value in ("", "PERSISTENT_COMPOSER_TWIN_PASS\nPERSISTENT_COMPOSER_TWIN_PASS",
+                      "FAIL PERSISTENT_COMPOSER_TWIN_PASS"):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                verify_persistent_composer_output(value)

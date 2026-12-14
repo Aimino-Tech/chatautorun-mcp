@@ -28,13 +28,15 @@ class AggregateTests(unittest.TestCase):
                "package_sha256":DIGEST,"cli_long_wait":"PASS","requested_runs":1,
                "expected_tools":sorted(TOOLS_LOCAL),"expected_export_tools":sorted(NAMES),
                "sources":{k:{"revision":v,"dirty":False,"changes_sha256":hashlib.sha256(b"").hexdigest()} for k,v in (("mcp",MCP),("sb11",SB11))},
-               "runs":[{"run":1,"status":"PASS","tools":sorted(TOOLS_LOCAL),"export_tools":sorted(NAMES),"checks":1,"recovery_checks":1,"capacity_checks":1,"streaming_checks":1}]}
+               "runs":[{"run":1,"status":"PASS","tools":sorted(TOOLS_LOCAL),"export_tools":sorted(NAMES),"checks":1,"recovery_checks":1,"capacity_checks":1,"streaming_checks":1,"capture_checks":1,"persistent_checks":1}]}
             (d/"result.json").write_text(json.dumps(r))
-            logs={"build.log":"SHA256 "+DIGEST,"contracts.log":"Ran 113 tests in 8.0s\nOK (skipped=1)",
+            logs={"build.log":"SHA256 "+DIGEST,"contracts.log":"Ran 133 tests in 8.0s\nOK (skipped=1)",
                   "cli-long-wait.log":"MCP_CLI_LONG_WAIT_ALL_PASS",
                   "native-1.log":"PASS test\nMCP_TOOL_COVERAGE "+json.dumps(sorted(TOOLS_LOCAL))+"\nMCP_EXPORT_TOOL_COVERAGE "+json.dumps(sorted(NAMES))+"\nMCP_NATIVE_FAULT_CASES_PASS\nMCP_ULTIMATE_MULTI_CHAT_ALL_PASS\nMCP_NATIVE_BROWSER_ALL_PASS "+VERSION}
             for kind in ("recovery","capacity","streaming"):
                 logs[kind+"-1.log"]="PASS test\nMCP_BROWSER_"+kind.upper()+"_ALL_PASS "+VERSION
+            logs["capture-1.log"]="CAPTURE_CLONE_E2E_PASS"
+            logs["persistent-1.log"]="PERSISTENT_COMPOSER_TWIN_PASS"
             for name,log in logs.items():(d/name).write_text(log+"\n")
 
     def change(self,**changes):
@@ -45,6 +47,10 @@ class AggregateTests(unittest.TestCase):
         r=qualify(self.root,MCP,SB11)
         self.assertEqual(len(r["runs"]),3)
         self.assertEqual(r["package_sha256"],DIGEST)
+        self.assertEqual(r["totals"]["all_e2e_checks"],18)
+        self.assertEqual(r["totals"]["capture_checks"],3)
+        self.assertEqual(r["totals"]["persistent_checks"],3)
+        self.assertEqual(r["totals"]["all_e2e_checks"],18)
 
     def test_rejects_reused_receipt_and_dirty_and_wrong_commit(self):
         p=self.root/"mcp-twin-2"/"result.json"
