@@ -1,5 +1,7 @@
 """Local launcher invariants; no repeat of the browser or evidence-parser tests."""
 from pathlib import Path
+import json
+import sys
 import subprocess
 import tempfile
 import unittest
@@ -74,25 +76,57 @@ class LocalGateTests(unittest.TestCase):
             calls.append((command, path.name))
             path.write_text('fixture log')
             if path.name == 'aggregate.log':
-                (evidence / 'qualification.json').write_text('fixture qualification')
+                (evidence / 'qualification.json').write_text(json.dumps({\n                    'status': 'PASS', 'mcp_revision': self.mcp_ref,\n                    'sb11_revision': self.sb11_ref, 'requested_repetitions': 1}))
         with patch('mcp_contract.qa_local_gate.logged', side_effect=fake_logged):
             qualify_local(self.mcp, self.sb11, self.mcp_ref, self.sb11_ref, evidence)
         self.assertEqual([name for _, name in calls], ['venv.log', 'install.log', 'chromium.log', 'run-1.log', 'aggregate.log'])
         command = calls[-1][0]
         for flag, value in (('--mcp-ref', self.mcp_ref), ('--sb11-ref', self.sb11_ref), ('--repetitions', '1')):
             self.assertEqual(command[command.index(flag) + 1], value)
-        self.assertTrue((evidence / 'qualification.json').exists())
+        receipt = json.loads((evidence / 'qualification.json').read_text())
+        self.assertEqual(receipt['status'], 'PASS')
+        self.assertEqual(receipt['mcp_revision'], self.mcp_ref)
+        self.assertEqual(receipt['sb11_revision'], self.sb11_ref)
+        self.assertEqual(receipt['requested_repetitions'], 1)
 
-    def test_same_exact_commit_pair_cannot_start_duplicate_qualification(self):
+    def test_aggregator_failure_or_wrong_commit_cannot_be_reported_as_pass(self):
+        for receipt in (
+            {'status': 'FAIL', 'mcp_revision': self.mcp_ref, 'sb11_revision': self.sb11_ref, 'requested_repetitions': 1},
+            {'status': 'PASS', 'mcp_revision': '0' * 40, 'sb11_revision': self.sb11_ref, 'requested_repetitions': 1},
+        ):
+            with self.subTest(receipt=receipt):
+                evidence = self.root / ('invalid-' + receipt['status'] + '-' + receipt['mcp_revision'][:4])
+                def fake_logged(command, cwd, path):
+                    path.write_text('fixture log')
+                    if path.name == 'aggregate.log':
+                        (evidence / 'qualification.json').write_text(json.dumps(receipt))
+                with patch('mcp_contract.qa_local_gate.logged', side_effect=fake_logged):
+                    with self.assertRaisesRegex(RuntimeError, 'does not PASS the exact requested commit pair'):
+                        qualify_local(self.mcp, self.sb11, self.mcp_ref, self.sb11_ref, evidence)
+
+    def test_same_exact_commit_pair_cannot_start_duplicate_qualification_process(self):
+        child = (
+            "import sys\\n"
+            "from mcp_contract.qa_local_gate import exact_candidate_lock\\n"
+            "try:\\n"
+            "    with exact_candidate_lock(sys.argv[1], sys.argv[2]):\\n"
+            "        raise SystemExit('duplicate lock unexpectedly acquired')\\n"
+            "except RuntimeError as exc:\\n"
+            "    if 'already running' not in str(exc): raise\\n"
+            "    print('LOCK_BLOCKED')\\n"
+        )
         with exact_candidate_lock(self.mcp_ref, self.sb11_ref):
-            with self.assertRaisesRegex(RuntimeError, "already running"):
-                with exact_candidate_lock(self.mcp_ref, self.sb11_ref):
-                    self.fail("a duplicate qualification acquired the same commit lock")
-            evidence = self.root / "duplicate-evidence"
-            with self.assertRaisesRegex(RuntimeError, "already running"):
+            result = subprocess.run(
+                [sys.executable, '-c', child, self.mcp_ref, self.sb11_ref],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('LOCK_BLOCKED', result.stdout)
+            evidence = self.root / 'duplicate-evidence'
+            with self.assertRaisesRegex(RuntimeError, 'already running'):
                 qualify_local(self.mcp, self.sb11, self.mcp_ref, self.sb11_ref, evidence)
-            self.assertFalse(evidence.exists(), "duplicate must be rejected before allocating evidence or browsers")
-        # Lock is released even when the owner exits normally.
+            self.assertFalse(evidence.exists(), 'duplicate must be rejected before allocating evidence or browsers')
+        # The OS lock must be released when the owning process exits its context.
         with exact_candidate_lock(self.mcp_ref, self.sb11_ref):
             pass
 
