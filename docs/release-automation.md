@@ -2,6 +2,21 @@
 
 Every push to OSS main automatically builds and tests the exact commit on Linux and Windows. A green build is BUILD ONLY; it does not authorize publishing.
 
+## v0.2.3 package-only preview
+
+The release owner has chosen to prioritize the Python package independently of full browser integration. The package-only path is restricted to v0.2.3. It requires exact-commit build, security/distribution validation, real MCP SDK stdio initialization/tool discovery, clean wheel installation, and explicit owner approval. Windows/Linux signed-in acceptance and live revocation remain deferred, not PASS. No matching companion is distributed or certified by this path. Public metadata must disclose these limitations. Full integration approval remains unchanged.
+
+Post a separate evidence comment beginning `PACKAGE-ACCEPTANCE: PASS` only after all four package gates actually pass. Include the exact commit, version, literal scope `package-only-preview`, evidence and outstanding live limitations. The owner then posts a separate comment with the exact approval schema:
+
+```text
+PACKAGE-RELEASE-APPROVED
+{"commit":"FULL_SHA","version":"0.2.3","scope":"package-only-preview","evidence_url":"EXACT_EVIDENCE_COMMENT_URL","build":"PASS","security_validation":"PASS","mcp_sdk":"PASS","clean_installation":"PASS"}
+```
+
+The same owner identity, issue, exact main SHA, separate evidence and prepublish checks apply. No implicit approval, no upload of a companion. The final public hash and clean-install verification is unchanged.
+
+## Full integration release
+
 After satisfying all [publication checks](release.md), record a separate evidence comment on [release issue #3](https://github.com/Aimino-Tech/chatautorun-mcp/issues/3). Begin with `RELEASE-ACCEPTANCE: PASS` on its own line. Include the full MCP commit SHA, package version, exact companion ZIP SHA256 and links to signed-in Linux/Windows live results, revocation results, three matching clean companion receipts and stage logs, platform/security/distribution review and public setup checks. Keep secrets and private conversation contents out of public evidence. Do not mark an incomplete report PASS.
 
 After reviewing the evidence, the release owner (GitHub account xdnaimino) posts a **new** comment on issue #3 as plain text, without code fences. Replace all placeholders with qualified values:

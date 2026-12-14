@@ -16,6 +16,9 @@ REPO = "Aimino-Tech/chatautorun-mcp"
 OWNER_ID = 178603690
 PROJECT = "sb11-local-mcp"
 PREFIX = "RELEASE-APPROVED\n"
+PACKAGE_PREFIX = "PACKAGE-RELEASE-APPROVED\n"
+PACKAGE_GATES = ("build", "security_validation", "mcp_sdk", "clean_installation")
+PACKAGE_SCOPE = "package-only-preview"
 LINK = re.compile(r"https://github\.com/Aimino-Tech/chatautorun-mcp/issues/3#issuecomment-([1-9][0-9]*)")
 GATES = ("linux_live", "windows_live", "revocation", "three_clean_companion_receipts", "security_and_distribution", "public_setup_links")
 
@@ -56,22 +59,29 @@ def check_approval(comment, url, sha, version):
     require(comment.get("html_url") == url and comment.get("issue_url") == f"https://api.github.com/repos/{REPO}/issues/3", "wrong issue")
     require(comment.get("user", {}).get("id") == OWNER_ID and comment.get("author_association") in ("OWNER", "MEMBER", "COLLABORATOR"), "approval is not from release owner")
     body = comment.get("body", "")
-    require(body.startswith(PREFIX), "release approval marker missing")
-    record = json.loads(body[len(PREFIX):], object_pairs_hook=unique)
-    require(isinstance(record, dict) and set(record) == {"commit", "version", "companion_sha256", "evidence_url", *GATES}, "approval schema mismatch")
+    package = body.startswith(PACKAGE_PREFIX)
+    require(package or body.startswith(PREFIX), "release approval marker missing")
+    record = json.loads(body[len(PACKAGE_PREFIX if package else PREFIX):], object_pairs_hook=unique)
+    gates = PACKAGE_GATES if package else GATES
+    fields = {"commit", "version", "evidence_url", *gates}
+    fields |= {"scope"} if package else {"companion_sha256"}
+    require(isinstance(record, dict) and set(record) == fields, "approval schema mismatch")
     require(re.fullmatch(r"[0-9a-f]{40}", sha) and record["commit"] == sha and record["version"] == version, "stale release SHA/version")
-    digest = record["companion_sha256"]
-    require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest), "invalid companion SHA256")
+    if package:
+        require(version == "0.2.3" and record["scope"] == PACKAGE_SCOPE, "package-only preview is restricted to v0.2.3")
+    else:
+        digest = record["companion_sha256"]
+        require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest), "invalid companion SHA256")
     link = record["evidence_url"]
     require(isinstance(link, str) and LINK.fullmatch(link) and link != url, "separate evidence comment required")
-    require(all(record[key] == "PASS" for key in GATES), "every required gate must be explicitly approved")
+    require(all(record[key] == "PASS" for key in gates), "every required gate must be explicitly approved")
     return record
 
 
 def check_live(url, sha, version):
     require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main", "publication restricted to OSS main")
     match = LINK.fullmatch(url)
-    require(match, "expected approval comment URL on release issue #3")
+    require(match, "expected owner approval comment URL on release issue #3 (PACKAGE-RELEASE-APPROVED for v0.2.3 preview, or RELEASE-APPROVED for full integration)")
     token = os.environ["GH_TOKEN"]
     base = f"https://api.github.com/repos/{REPO}"
     comment = get_json(f"{base}/issues/comments/{match[1]}", token)
@@ -79,7 +89,10 @@ def check_live(url, sha, version):
     evidence = get_json(f"{base}/issues/comments/{LINK.fullmatch(record['evidence_url'])[1]}", token)
     require(evidence.get("html_url") == record["evidence_url"] and evidence.get("issue_url") == comment["issue_url"], "wrong evidence issue")
     report = evidence.get("body", "")
-    require(report.startswith("RELEASE-ACCEPTANCE: PASS\n") and sha in report and record["companion_sha256"] in report, "exact-release PASS report missing")
+    if record.get("scope") == PACKAGE_SCOPE:
+        require(report.startswith("PACKAGE-ACCEPTANCE: PASS\n") and sha in report and version in report and PACKAGE_SCOPE in report, "exact package-only PASS report missing")
+    else:
+        require(report.startswith("RELEASE-ACCEPTANCE: PASS\n") and sha in report and record["companion_sha256"] in report, "exact-release PASS report missing")
     require(get_json(f"{base}/git/ref/heads/main", token)["object"]["sha"] == sha, "main advanced: requalify before publishing")
 
 

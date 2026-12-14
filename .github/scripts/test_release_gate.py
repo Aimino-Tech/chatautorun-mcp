@@ -66,3 +66,74 @@ class ApprovalTests(unittest.TestCase):
     def test_duplicate_json_keys(self):
         with self.assertRaises(ValueError):
             json.loads('{"commit":"a","commit":"b"}', object_pairs_hook=unique)
+
+
+class PackagePreviewTests(unittest.TestCase):
+    def setUp(self):
+        from release_gate import PACKAGE_GATES, PACKAGE_SCOPE
+        self.record = dict(commit=SHA, version="0.2.3", scope=PACKAGE_SCOPE,
+                           evidence_url=EVIDENCE, **dict.fromkeys(PACKAGE_GATES, "PASS"))
+        self.comment = dict(id=123, html_url=URL,
+                            issue_url=f"https://api.github.com/repos/{REPO}/issues/3",
+                            user={"id": OWNER_ID}, author_association="MEMBER")
+
+    def check(self, sha=SHA, version="0.2.3"):
+        self.comment["body"] = "PACKAGE-RELEASE-APPROVED\n" + json.dumps(self.record)
+        return check_approval(self.comment, URL, sha, version)
+
+    def test_exact_package_only(self):
+        self.assertEqual(self.check(), self.record)
+
+    def test_no_fake_windows_or_linux_pass(self):
+        self.record["windows_live"] = "PASS"
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_missing_package_gate(self):
+        del self.record["security_validation"]
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_hold_security(self):
+        self.record["security_validation"] = "HOLD"
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_stale_commit(self):
+        with self.assertRaises(ValueError):
+            self.check(sha="c" * 40)
+
+    def test_other_version(self):
+        self.record["version"] = "0.2.4"
+        with self.assertRaises(ValueError):
+            self.check(version="0.2.4")
+
+    def test_wrong_owner(self):
+        self.comment["user"]["id"] = 42
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_wrong_scope(self):
+        self.record["scope"] = "full-integration"
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_separate_evidence(self):
+        self.record["evidence_url"] = URL
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_live_requires_correct_evidence_and_current_main(self):
+        from unittest.mock import patch
+        from release_gate import check_live
+        self.check()
+        report = {"html_url": EVIDENCE, "issue_url": self.comment["issue_url"],
+                  "body": "PACKAGE-ACCEPTANCE: PASS\n" + SHA + " 0.2.3 package-only-preview"}
+        env = dict(GITHUB_REPOSITORY=REPO, GITHUB_REF="refs/heads/main", GH_TOKEN="test-only")
+        with patch.dict("os.environ", env), patch("release_gate.get_json", side_effect=[self.comment, report, {"object":{"sha":SHA}}]):
+            check_live(URL, SHA, "0.2.3")
+        for bad in ("HOLD", "RELEASE-ACCEPTANCE: PASS\n" + SHA, "PACKAGE-ACCEPTANCE: PASS\n" + SHA):
+            with self.subTest(bad=bad), patch.dict("os.environ", env), patch("release_gate.get_json", side_effect=[self.comment, dict(report, body=bad)]), self.assertRaises(ValueError):
+                check_live(URL, SHA, "0.2.3")
+        with patch.dict("os.environ", env), patch("release_gate.get_json", side_effect=[self.comment, report, {"object":{"sha":"c"*40}}]), self.assertRaises(ValueError):
+            check_live(URL, SHA, "0.2.3")
