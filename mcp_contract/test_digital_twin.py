@@ -20,6 +20,24 @@ class DigitalTwinRunnerTest(unittest.TestCase):
             self.assertEqual(exc.exception.code, 2)
 
 
+class BrowserStepTimeoutTests(unittest.TestCase):
+    def test_every_real_browser_phase_has_one_explicit_bounded_timeout(self):
+        from mcp_contract.digital_twin import BROWSER_STEP_TIMEOUTS, browser_step_timeout
+        expected = {
+            "tests/mcp_native_browser_probe.py",
+            "tests/mcp_browser_recovery_e2e.py",
+            "tests/mcp_browser_capacity_e2e.py",
+            "tests/mcp_browser_streaming_e2e.py",
+            "tests/browser_capture_clone_e2e.py",
+            "tests/browser_persistent_composer_e2e.py",
+        }
+        self.assertEqual(set(BROWSER_STEP_TIMEOUTS), expected)
+        self.assertEqual(browser_step_timeout("tests/mcp_browser_recovery_e2e.py"), 180)
+        self.assertTrue(all(0 < value <= 480 for value in BROWSER_STEP_TIMEOUTS.values()))
+        with self.assertRaisesRegex(ValueError, "No explicit Digital Twin timeout"):
+            browser_step_timeout("tests/unknown_browser_phase.py")
+
+
 class EvidenceVerificationTest(unittest.TestCase):
     def fixture(self):
         import json
