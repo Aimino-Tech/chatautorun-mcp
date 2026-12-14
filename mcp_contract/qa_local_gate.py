@@ -126,7 +126,9 @@ def qualify_local(mcp_repo, sb11_repo, mcp_ref, sb11_ref, evidence, repetitions=
         "sb11_revision": sb11_ref,
         "requested_repetitions": repetitions,
     }
-    if any(qualification.get(key) != value for key, value in expected.items()):
+    if not isinstance(qualification, dict) or any(
+        qualification.get(key) != value for key, value in expected.items()
+    ):
         raise RuntimeError("Aggregator qualification does not PASS the exact requested commit pair and repetitions")
     print("MCP_LOCAL_GATE_PASS", qualification_path, flush=True)
 
