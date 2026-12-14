@@ -10,6 +10,19 @@ from mcp.client.stdio import stdio_client
 from .portable import default_runtime
 from .suite import TOOLS_LOCAL
 
+WAIT_LIMITS = {"wait_for_job": 20, "send_and_wait": 120,
+               "send_and_get_response": 120, "wait_for_completion": 120,
+               "send_and_wait_for_completion": 120}
+
+def tool_read_timeout(tool, arguments):
+    # Keep initialize/list_tools bounded to 30s. The individual tool call
+    # must allow the server's advertised wait plus serialization overhead.
+    maximum = WAIT_LIMITS.get(tool)
+    seconds = arguments.get("timeout_seconds")
+    if maximum is not None and type(seconds) is int and 1 <= seconds <= maximum:
+        return timedelta(seconds=max(30, seconds + 10))
+    return timedelta(seconds=30)
+
 async def call(socket_path, actor, tool, arguments, portable=False):
     params=StdioServerParameters(command=sys.executable,
         args=["-m","mcp_contract.local.server","--runtime" if portable else "--socket",str(socket_path),"--actor",actor])
@@ -19,7 +32,7 @@ async def call(socket_path, actor, tool, arguments, portable=False):
         catalog={t.name for t in (await client.list_tools()).tools}
         if catalog!=TOOLS_LOCAL:
             raise RuntimeError("unexpected tool catalog")
-        response=await client.call_tool(tool,arguments)
+        response=await client.call_tool(tool,arguments,read_timeout_seconds=tool_read_timeout(tool,arguments))
         if not isinstance(response.structuredContent,dict):
             raise RuntimeError("invalid MCP response")
         return response.structuredContent
@@ -66,6 +79,8 @@ def main():
     elif operation=="jobs":args={"limit":a.limit,**({"conversation_id":a.conversation} if a.conversation else {})}
     elif operation=="wait":args={"job_id":a.job_id,"timeout_seconds":a.seconds}
     elif operation in ("result","cancel"):args={"job_id":a.job_id}
+    if operation in ("wait","send-wait") and not 1 <= a.seconds <= WAIT_LIMITS[tools[operation]]:
+        p.error(f"--seconds must be between 1 and {WAIT_LIMITS[tools[operation]]}")
     r=asyncio.run(call(a.socket or a.runtime or default_runtime(),a.actor,tools[operation],args,a.socket is None))
     print(json.dumps(r,ensure_ascii=False,indent=2))
     return 0 if r.get("ok") is True and (operation!="status" or r.get("gateway_connected") is True) else 1

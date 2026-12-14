@@ -51,7 +51,7 @@ sb11-check cancel --job-id JOB_ID
 sb11-check diagnose
 ```
 
-The direct client's send-wait command has its own 30-second MCP read timeout; use --seconds 20 for a short test. Longer waits can be made through a suitably configured MCP client. Timeout is not proof of failed delivery.
+The direct client supports `send-wait --seconds 1..120` and `wait --seconds 1..20`. Initialization and catalog discovery retain a 30-second deadline. Each valid wait tool receives a read deadline of at least its requested server wait plus 10 seconds, so the client does not cut off a longer wait prematurely. Timeout is not proof of failed delivery; reconcile the same request ID rather than submitting a new one.
 
 ## Optional offline conversation access
 
