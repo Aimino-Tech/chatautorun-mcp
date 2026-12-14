@@ -16,6 +16,7 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
 
 from mcp_contract.local.suite import TOOLS_LOCAL
 from mcp_contract.local.snapshot import NAMES as EXPORT_TOOLS
@@ -157,7 +158,7 @@ def main(argv=None):
     print("EVIDENCE", evidence, flush=True)
     result_path = evidence / "result.json"
     result = {
-        "status": "RUNNING", "mcp_revision": git_head(mcp_root),
+        "status": "RUNNING", "run_id": uuid.uuid4().hex, "mcp_revision": git_head(mcp_root),
         "sb11_revision": git_head(sb11),
         "mcp_version": importlib.metadata.version("sb11-local-mcp"),
         "mcp_sdk": importlib.metadata.version("mcp"),
