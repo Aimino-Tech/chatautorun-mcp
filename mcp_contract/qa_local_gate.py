@@ -6,6 +6,8 @@ modifies either caller's working tree. Execute with Python 3.11+ on Linux.
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
 from contextlib import contextmanager, ExitStack
 import os
 from pathlib import Path
@@ -37,6 +39,36 @@ def detached_snapshot(repo: Path, revision: str, target: Path):
         subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(target)], check=True)
 
 
+@contextmanager
+def exact_candidate_lock(mcp_ref: str, sb11_ref: str):
+    """Allow only one local qualification for an exact pair of source commits."""
+    if not (re.fullmatch(r"[0-9a-f]{40}", mcp_ref)
+            and re.fullmatch(r"[0-9a-f]{40}", sb11_ref)):
+        raise ValueError("Exact commit IDs are required for the qualification lock")
+    lock_dir = Path.home() / ".cache" / "aimino" / "mcp-twin-locks"
+    lock_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(lock_dir, 0o700)
+    key = hashlib.sha256(f"{mcp_ref}:{sb11_ref}".encode()).hexdigest()
+    lock_path = lock_dir / f"{key}.lock"
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    acquired = False
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            acquired = True
+        except BlockingIOError as exc:
+            raise RuntimeError(
+                f"Qualification already running for MCP {mcp_ref[:12]} + SB11 {sb11_ref[:12]}"
+            ) from exc
+        os.ftruncate(fd, 0)
+        os.write(fd, f"pid={os.getpid()}\n".encode())
+        yield
+    finally:
+        if acquired:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+
+
 def logged(command, cwd: Path, path: Path):
     print("RUN", " ".join(map(str, command)), "->", path, flush=True)
     # Prevent a developer shell from substituting packages or interpreter settings.
@@ -56,24 +88,27 @@ def qualify_local(mcp_repo, sb11_repo, mcp_ref, sb11_ref, evidence, repetitions=
         raise ValueError("MCP and SB11 repositories must be different")
     exact_commit(mcp_repo, mcp_ref)
     exact_commit(sb11_repo, sb11_ref)
-    # Claim evidence before any work. A previous failure or concurrent run is never overwritten.
-    evidence.mkdir(parents=True, exist_ok=False)
-    with tempfile.TemporaryDirectory(prefix="mcp-local-gate-") as temp, ExitStack() as stack:
-        root = Path(temp)
-        mcp = stack.enter_context(detached_snapshot(mcp_repo, mcp_ref, root / "mcp"))
-        sb11 = stack.enter_context(detached_snapshot(sb11_repo, sb11_ref, root / "sb11"))
-        logged([sys.executable, "-m", "venv", str(root / "venv")], root, evidence / "venv.log")
-        python = str(root / "venv" / "bin" / "python")
-        logged([python, "-m", "pip", "install", ".[qa]"], mcp, evidence / "install.log")
-        # Playwright's own cache is reused; no user's browser profile is used.
-        logged([python, "-m", "playwright", "install", "chromium"], mcp, evidence / "chromium.log")
-        for n in range(1, repetitions + 1):
-            logged([python, "-m", "mcp_contract.digital_twin", "--mcp-root", str(mcp),
-                    "--sb11-root", str(sb11), "--repeat", "1", "--evidence-dir", str(evidence / f"mcp-twin-{n}")],
-                   mcp, evidence / f"run-{n}.log")
-        logged([python, "-m", "mcp_contract.qa_aggregate", "--root", str(evidence),
-                "--mcp-ref", mcp_ref, "--sb11-ref", sb11_ref, "--repetitions", str(repetitions),
-                "--output", str(evidence / "qualification.json")], mcp, evidence / "aggregate.log")
+    # Lock by immutable source pair before claiming evidence or allocating Chromium.
+    # This prevents duplicate full-browser runs launched by parallel agents.
+    with exact_candidate_lock(mcp_ref, sb11_ref):
+        # A previous failure's evidence is never overwritten.
+        evidence.mkdir(parents=True, exist_ok=False)
+        with tempfile.TemporaryDirectory(prefix="mcp-local-gate-") as temp, ExitStack() as stack:
+            root = Path(temp)
+            mcp = stack.enter_context(detached_snapshot(mcp_repo, mcp_ref, root / "mcp"))
+            sb11 = stack.enter_context(detached_snapshot(sb11_repo, sb11_ref, root / "sb11"))
+            logged([sys.executable, "-m", "venv", str(root / "venv")], root, evidence / "venv.log")
+            python = str(root / "venv" / "bin" / "python")
+            logged([python, "-m", "pip", "install", ".[qa]"], mcp, evidence / "install.log")
+            # Playwright's own cache is reused; no user's browser profile is used.
+            logged([python, "-m", "playwright", "install", "chromium"], mcp, evidence / "chromium.log")
+            for n in range(1, repetitions + 1):
+                logged([python, "-m", "mcp_contract.digital_twin", "--mcp-root", str(mcp),
+                        "--sb11-root", str(sb11), "--repeat", "1", "--evidence-dir", str(evidence / f"mcp-twin-{n}")],
+                       mcp, evidence / f"run-{n}.log")
+            logged([python, "-m", "mcp_contract.qa_aggregate", "--root", str(evidence),
+                    "--mcp-ref", mcp_ref, "--sb11-ref", sb11_ref, "--repetitions", str(repetitions),
+                    "--output", str(evidence / "qualification.json")], mcp, evidence / "aggregate.log")
     if not (evidence / "qualification.json").is_file():
         raise RuntimeError("Aggregator did not produce qualification.json")
     print("MCP_LOCAL_GATE_PASS", evidence / "qualification.json", flush=True)

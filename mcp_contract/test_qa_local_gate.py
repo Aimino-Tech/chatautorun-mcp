@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from mcp_contract.qa_local_gate import detached_snapshot, exact_commit, qualify_local
+from mcp_contract.qa_local_gate import (detached_snapshot, exact_commit,
+                                          exact_candidate_lock, qualify_local)
 
 
 @unittest.skipUnless(__import__('sys').platform == 'linux', 'local browser gate is Linux-only')
@@ -81,6 +82,19 @@ class LocalGateTests(unittest.TestCase):
         for flag, value in (('--mcp-ref', self.mcp_ref), ('--sb11-ref', self.sb11_ref), ('--repetitions', '1')):
             self.assertEqual(command[command.index(flag) + 1], value)
         self.assertTrue((evidence / 'qualification.json').exists())
+
+    def test_same_exact_commit_pair_cannot_start_duplicate_qualification(self):
+        with exact_candidate_lock(self.mcp_ref, self.sb11_ref):
+            with self.assertRaisesRegex(RuntimeError, "already running"):
+                with exact_candidate_lock(self.mcp_ref, self.sb11_ref):
+                    self.fail("a duplicate qualification acquired the same commit lock")
+            evidence = self.root / "duplicate-evidence"
+            with self.assertRaisesRegex(RuntimeError, "already running"):
+                qualify_local(self.mcp, self.sb11, self.mcp_ref, self.sb11_ref, evidence)
+            self.assertFalse(evidence.exists(), "duplicate must be rejected before allocating evidence or browsers")
+        # Lock is released even when the owner exits normally.
+        with exact_candidate_lock(self.mcp_ref, self.sb11_ref):
+            pass
 
     def test_existing_evidence_is_never_reused_by_launcher(self):
         evidence = self.root / 'existing'
