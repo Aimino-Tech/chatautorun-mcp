@@ -23,15 +23,19 @@ from mcp_contract.local.snapshot import NAMES as EXPORT_TOOLS
 
 def run_step(command, cwd, evidence, *, env=None, timeout=600):
     print("RUN", " ".join(map(str, command)), flush=True)
-    with evidence.open("w", encoding="utf-8") as log:
+    with evidence.open("x", encoding="utf-8") as log:
         proc = subprocess.Popen(command, cwd=cwd, env=env, stdout=log,
                                 stderr=subprocess.STDOUT, text=True, start_new_session=True)
         try:
             rc = proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
+        except BaseException as exc:
+            # Also clean up interrupted runs, not just ordinary deadlines.
+            try:os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:pass
             proc.wait()
-            raise RuntimeError(f"Step timed out; see {evidence}")
+            if isinstance(exc, subprocess.TimeoutExpired):
+                raise RuntimeError(f"Step timed out; see {evidence}") from exc
+            raise
     contents = evidence.read_text(encoding="utf-8", errors="replace")
     print(contents, end="", flush=True)
     if rc:
@@ -103,6 +107,17 @@ def source_identity(root):
     return {"revision": git_head(root), "dirty": bool(status), "changes_sha256": digest.hexdigest()}
 
 
+def claim_evidence(path):
+    # A caller must never overwrite a failed or concurrently running receipt.
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.mkdir(exist_ok=False)
+
+
+def verify_package(package, expected_digest):
+    if hashlib.sha256(package.read_bytes()).hexdigest() != expected_digest:
+        raise RuntimeError("Packaged extension changed during qualification")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sb11-root", required=True, type=Path,
@@ -118,6 +133,8 @@ def main(argv=None):
     from datetime import datetime, timezone
     evidence = (args.evidence_dir or Path("artifacts/mcp-twin") /
                 datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")).resolve()
+    if sys.flags.optimize:
+        parser.error("Python optimization disables browser assertions; run without -O")
     if not 1 <= args.repeat <= 20:
         parser.error("--repeat must be 1..20")
     required = (sb11 / "tests/mcp_native_browser_probe.py",
@@ -135,11 +152,10 @@ def main(argv=None):
     if not args.allow_dirty and any(x["dirty"] for x in sources.values()):
         parser.error("Dirty source checkout; commit changes or explicitly use --allow-dirty for development")
     from playwright.sync_api import sync_playwright
-    evidence.mkdir(parents=True, exist_ok=True)
+    try:claim_evidence(evidence)
+    except FileExistsError:parser.error("Evidence directory already exists; choose a fresh directory")
     print("EVIDENCE", evidence, flush=True)
     result_path = evidence / "result.json"
-    if result_path.exists():
-        parser.error("Evidence directory already contains a run; choose a fresh directory")
     result = {
         "status": "RUNNING", "mcp_revision": git_head(mcp_root),
         "sb11_revision": git_head(sb11),
@@ -165,7 +181,7 @@ def main(argv=None):
         installed_root = Path(dist.locate_file("mcp_contract")).resolve()
         source_root = mcp_root / "mcp_contract"
         for source in source_root.rglob("*.py"):
-            if source.name.startswith("test_") or source.name == "digital_twin.py":
+            if source.name.startswith("test_"):
                 continue
             installed = installed_root / source.relative_to(source_root)
             if not installed.is_file() or source.read_bytes() != installed.read_bytes():
@@ -183,6 +199,11 @@ def main(argv=None):
         package = sb11 / "dist" / f"turnrelay-chrome-v{version}.zip"
         result.update(sb11_version=version, package_sha256=hashlib.sha256(package.read_bytes()).hexdigest())
         save()
+        def browser_step(script, log, env):
+            verify_package(package, result["package_sha256"])
+            output = run_step([sys.executable, script], sb11, log, env=env)
+            verify_package(package, result["package_sha256"])
+            return output
         env = os.environ.copy()
         if not env.get("CHROMIUM_BIN"):
             with sync_playwright() as pw:
@@ -195,17 +216,13 @@ def main(argv=None):
             save()
             t = time.monotonic()
             try:
-                output = run_step([sys.executable, "tests/mcp_native_browser_probe.py"],
-                                  sb11, evidence / f"native-{n}.log", env=env)
+                output = browser_step("tests/mcp_native_browser_probe.py", evidence / f"native-{n}.log", env)
                 receipt.update(**verify_probe_output(output, version))
-                recovery = run_step([sys.executable, "tests/mcp_browser_recovery_e2e.py"],
-                                    sb11, evidence / f"recovery-{n}.log", env=env)
+                recovery = browser_step("tests/mcp_browser_recovery_e2e.py", evidence / f"recovery-{n}.log", env)
                 receipt.update(recovery_checks=verify_recovery_output(recovery, version))
-                capacity = run_step([sys.executable, "tests/mcp_browser_capacity_e2e.py"],
-                                    sb11, evidence / f"capacity-{n}.log", env=env)
+                capacity = browser_step("tests/mcp_browser_capacity_e2e.py", evidence / f"capacity-{n}.log", env)
                 receipt.update(capacity_checks=verify_capacity_output(capacity, version))
-                streaming = run_step([sys.executable, "tests/mcp_browser_streaming_e2e.py"],
-                                     sb11, evidence / f"streaming-{n}.log", env=env)
+                streaming = browser_step("tests/mcp_browser_streaming_e2e.py", evidence / f"streaming-{n}.log", env)
                 receipt.update(streaming_checks=verify_streaming_output(streaming, version))
                 if {"mcp": source_identity(mcp_root), "sb11": source_identity(sb11)} != sources:
                     raise RuntimeError("Source changed during qualification")

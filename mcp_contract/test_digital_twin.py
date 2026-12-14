@@ -102,3 +102,48 @@ class EvidenceVerificationTest(unittest.TestCase):
                       "MCP_BROWSER_STREAMING_ALL_PASS 2.0.33\nMCP_BROWSER_STREAMING_ALL_PASS 2.0.33"):
             with self.subTest(value=value), self.assertRaises(RuntimeError):
                 verify_streaming_output(value, "2.0.33")
+
+    def test_existing_evidence_is_never_overwritten(self):
+        from mcp_contract.digital_twin import claim_evidence
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"new"/"run"
+            claim_evidence(root)
+            receipt=root/"result.json"
+            receipt.write_text('{"status":"FAIL"}')
+            with self.assertRaises(FileExistsError):claim_evidence(root)
+            self.assertEqual(receipt.read_text(),'{"status":"FAIL"}')
+
+    def test_package_mutation_invalidates_evidence(self):
+        import hashlib
+        from mcp_contract.digital_twin import verify_package
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"extension.zip"
+            p.write_bytes(b"candidate")
+            expected=hashlib.sha256(p.read_bytes()).hexdigest()
+            verify_package(p,expected)
+            p.write_bytes(b"other candidate")
+            with self.assertRaisesRegex(RuntimeError,"changed"):verify_package(p,expected)
+
+    @unittest.skipUnless(__import__("sys").platform=="linux","Linux process group")
+    def test_real_step_failure_timeout_and_log_preservation(self):
+        import sys
+        from mcp_contract.digital_twin import run_step
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            log=root/"failed.log"
+            with self.assertRaisesRegex(RuntimeError,"exited 7"):
+                run_step([sys.executable,"-c","print('original evidence');raise SystemExit(7)"],root,log)
+            self.assertIn("original evidence",log.read_text())
+            with self.assertRaises(FileExistsError):
+                run_step([sys.executable,"-c","print('replacement')"],root,log)
+            self.assertNotIn("replacement",log.read_text())
+            with self.assertRaisesRegex(RuntimeError,"timed out"):
+                run_step([sys.executable,"-c","import time;print('started',flush=True);time.sleep(30)"],root,root/"timeout.log",timeout=.4)
+            self.assertIn("started",(root/"timeout.log").read_text())
+
+    def test_optimized_runner_refuses_disabled_assertions(self):
+        import subprocess,sys
+        with tempfile.TemporaryDirectory() as d:
+            r=subprocess.run([sys.executable,"-O","-m","mcp_contract.digital_twin","--sb11-root",d],capture_output=True,text=True,timeout=10)
+            self.assertEqual(r.returncode,2)
+            self.assertIn("optimization disables browser assertions",r.stderr)
