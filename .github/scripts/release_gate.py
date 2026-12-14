@@ -69,7 +69,7 @@ def check_approval(comment, url, sha, version):
     require(re.fullmatch(r"[0-9a-f]{40}", sha) and record["commit"] == sha and record["version"] == version, "stale release SHA/version")
     require(record["project"] == PROJECT, "wrong distribution approval")
     if package:
-        require(version == "0.2.3" and record["scope"] == PACKAGE_SCOPE, "package-only preview is restricted to v0.2.3")
+        require(version in ("0.2.3", "0.2.4") and record["scope"] == PACKAGE_SCOPE, "package-only preview is restricted to v0.2.3 and the registry-marker correction v0.2.4")
     else:
         digest = record["companion_sha256"]
         require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest), "invalid companion SHA256")
@@ -82,7 +82,7 @@ def check_approval(comment, url, sha, version):
 def check_live(url, sha, version):
     require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main", "publication restricted to OSS main")
     match = LINK.fullmatch(url)
-    require(match, "expected owner approval comment URL on release issue #3 (PACKAGE-RELEASE-APPROVED for v0.2.3 preview, or RELEASE-APPROVED for full integration)")
+    require(match, "expected owner approval comment URL on release issue #3 (PACKAGE-RELEASE-APPROVED for v0.2.3/v0.2.4 preview, or RELEASE-APPROVED for full integration)")
     token = os.environ["GH_TOKEN"]
     base = f"https://api.github.com/repos/{REPO}"
     comment = get_json(f"{base}/issues/comments/{match[1]}", token)
@@ -130,12 +130,12 @@ def prepublish(version):
 
 
 def verify(version):
-    for i in range(12):
+    for i in range(60):
         try:
             data = pypi(version)
             break
         except urllib.error.HTTPError as error:
-            if error.code != 404 or i == 11:
+            if error.code != 404 or i == 59:
                 raise
             time.sleep(5)
     require(data["info"]["name"] == PROJECT and data["info"]["version"] == version, "unexpected package")

@@ -4,12 +4,12 @@
 
 Requirements: Python 3.11+ (3.12 recommended), Chrome 120+, an active computer and your own ChatGPT access.
 
-The canonical Python distribution for new releases is `chatautorun-mcp`. The previously published `sb11-local-mcp==0.2.3` remains a legacy package-only preview. Use a separate persistent virtual environment; do not install both distributions in one environment because they expose the same modules and commands. The matching MCP-enabled browser companion is a separate prerequisite.
+The canonical Python distribution for new releases is `chatautorun-mcp`. The old `sb11-local-mcp` PyPI project has been retired and removed. Use a fresh persistent virtual environment for the canonical distribution. The matching MCP-enabled browser companion is a separate prerequisite.
 
 After the new distribution is published, install it with:
 
 ```sh
-python -m pip install chatautorun-mcp==0.2.3
+python -m pip install chatautorun-mcp==0.2.4
 ```
 
 From source:

@@ -104,7 +104,15 @@ class PackagePreviewTests(unittest.TestCase):
             self.check(sha="c" * 40)
 
     def test_other_version(self):
+        self.record["version"] = "0.2.5"
+        with self.assertRaises(ValueError):
+            self.check(version="0.2.5")
+
+    def test_exact_registry_correction(self):
         self.record["version"] = "0.2.4"
+        self.assertEqual(self.check(version="0.2.4"), self.record)
+
+    def test_old_approval_cannot_publish_correction(self):
         with self.assertRaises(ValueError):
             self.check(version="0.2.4")
 

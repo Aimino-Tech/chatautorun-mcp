@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- v0.2.4 package-only preview: correct case-sensitive MCP Registry ownership marker to io.github.Aimino-Tech/chatautorun-mcp; no runtime changes. Old PyPI distribution removed after migration.
+
 - Rename the canonical Python distribution to chatautorun-mcp; preserve legacy sb11-local-mcp releases and CLI aliases. Package-only preview; signed-in browser compatibility remains separate.
 
 - Broaden product messaging to writing, research and coding with a universal manual-relay pain point and matching before/after illustrations.
