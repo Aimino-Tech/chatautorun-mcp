@@ -8,6 +8,15 @@ def string(x): return x if isinstance(x, str) else None
 def number(x): return x if type(x) in (int, float) else None
 def encode(x): return json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
+def decode(data):
+    def unique(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:raise ValueError("duplicate JSON field")
+            result[key]=value
+        return result
+    return json.loads(data,object_pairs_hook=unique)
+
 def normalize(raw):
     if not isinstance(raw, dict): raise ValueError("invalid conversation")
     cid = string(raw.get("conversation_id")) or string(raw.get("id"))
@@ -31,7 +40,7 @@ def normalize(raw):
             a = m.get("author"); role = string(a.get("role")) if isinstance(a, dict) else None
             if not role: gaps.add("role_missing")
             c = m.get("content"); c = c if isinstance(c, dict) else {}
-            parts = c.get("parts"); texts = []; refs = []
+            parts = c.get("parts"); texts = []; refs = []; complete = True
             if isinstance(parts, list):
                 for p in parts:
                     if isinstance(p, str): texts.append(p)
@@ -39,10 +48,10 @@ def normalize(raw):
                         ref = {k:p[k] for k in ("content_type","asset_pointer","file_id") if isinstance(p.get(k), str)}
                         if ref: refs.append(ref)
                         if isinstance(p.get("text"), str): texts.append(p["text"])
-                        elif not ref: gaps.add("unsupported_part")
-                    else: gaps.add("unsupported_part")
+                        elif not ref: gaps.add("unsupported_part"); complete = False
+                    else: gaps.add("unsupported_part"); complete = False
             elif isinstance(c.get("text"), str): texts.append(c["text"])
-            else: gaps.add("content_parts_missing")
+            else: gaps.add("content_parts_missing"); complete = False
             meta = m.get("metadata"); atts = meta.get("attachments") if isinstance(meta, dict) else None
             if isinstance(atts,list):
                 for att in atts:
@@ -52,7 +61,7 @@ def normalize(raw):
             if refs: gaps.add("attachment_bytes_not_imported")
             node["message"] = {"id":string(m.get("id")), "role":role,"created_at":number(m.get("create_time")),
                 "updated_at":number(m.get("update_time")),"recipient":string(m.get("recipient")),
-                "content_type":string(c.get("content_type")),"text":"\n".join(texts),"attachment_refs":refs}
+                "content_type":string(c.get("content_type")),"text":"\n".join(texts),"attachment_refs":refs,"content_complete":complete}
         elif m is not None or "message" not in n: gaps.add("message_missing_or_invalid")
         nodes[nid] = node
     for nid,n in nodes.items():

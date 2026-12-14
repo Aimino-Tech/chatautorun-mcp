@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import asyncio,json
-from .export_parser import files,normalize,sha
+from .export_parser import files,normalize,sha,decode
 from mcp_contract.adapter import ident,valid_text,valid_job,valid_binding,digest_for,status_of,failure
 from mcp_contract.gateway import _response,_schema,_id
 from mcp.types import Tool,ToolAnnotations
@@ -60,7 +60,7 @@ def load(path,cid):
     if not path.is_absolute() or not ident(cid):raise ValueError("explicit file and conversation required")
     selected=None;source=None
     for _,data in files(path):
-        raw=json.loads(data)
+        raw=decode(data)
         if not isinstance(raw,list):raise ValueError("export array required")
         for item in raw:
             if isinstance(item,dict) and (item.get("conversation_id") or item.get("id"))==cid:
@@ -82,7 +82,7 @@ def load(path,cid):
             if mid in ids:raise ValueError("duplicate message ID")
             ids.add(mid)
         visible=(ident(mid) and m["role"] in ("user","assistant") and m["recipient"]=="all"
-                 and m["content_type"]=="text" and not m["attachment_refs"]
+                 and m["content_type"]=="text" and m["content_complete"] and not m["attachment_refs"]
                  and raw.get("channel") in (None,"final")
                  and not meta.get("is_visually_hidden_from_conversation")
                  and not meta.get("is_user_system_message")
