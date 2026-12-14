@@ -172,6 +172,12 @@ def main(argv=None):
                 raise RuntimeError(f"Installed MCP differs from candidate: {source.relative_to(source_root)}")
         run_step([sys.executable, "-m", "unittest", "discover", "-s", "mcp_contract", "-v"],
                  mcp_root, evidence / "contracts.log")
+        cli_wait = run_step([sys.executable, "-m", "mcp_contract.qa_cli_wait"],
+                            mcp_root, evidence / "cli-long-wait.log", timeout=60)
+        if cli_wait.splitlines().count("MCP_CLI_LONG_WAIT_ALL_PASS") != 1:
+            raise RuntimeError("Missing or duplicate real CLI long-wait PASS")
+        result["cli_long_wait"] = "PASS"
+        save()
         run_step([sys.executable, "tools/build_store.py"], sb11, evidence / "build.log")
         version = json.loads((sb11 / "manifest.json").read_text())["version"]
         package = sb11 / "dist" / f"turnrelay-chrome-v{version}.zip"
