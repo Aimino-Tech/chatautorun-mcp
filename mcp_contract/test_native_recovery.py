@@ -48,8 +48,9 @@ class NativeRecoveryTests(unittest.TestCase):
                 stream.close()
         self.addCleanup(cleanup)
         self.assertEqual(frames.get(timeout=8)["type"], "hello")
+        self.assertFalse(self.endpoint.exists(), "stale endpoint must be gone before hello")
         write_frame(p.stdin, {"type": "ready"})
-        # The old endpoint may survive SIGKILL. Readiness is an actual
+        # Readiness is an actual
         # authenticated RPC, not merely file existence.
         return p, frames
 
@@ -86,7 +87,9 @@ class NativeRecoveryTests(unittest.TestCase):
                 write_frame(self.process.stdin, {"id": cmd["id"], "result": {"ok": True, "status": "idle"}})
                 self.assertEqual(reply.get(timeout=9), {"ok": True, "status": "idle"})
                 return
-        self.fail("native host failed to become ready")
+        code=self.process.poll()
+        diagnostic=self.process.stderr.read().decode(errors="replace") if code is not None else "process still running"
+        self.fail(f"native host failed to become ready: exit={code}; {diagnostic}")
 
     def test_kill_during_rpc_then_restart_replaces_stale_endpoint(self):
         self.process, frames = self.start()
@@ -99,6 +102,7 @@ class NativeRecoveryTests(unittest.TestCase):
         # No successful receipt can be invented after a lost connection.
         with self.assertRaises((OSError, EOFError, ValueError)):
             exchange(self.runtime, "owner", {"op": "status"})
+        self.assertTrue(self.endpoint.exists(), "crash left a stale endpoint for recovery")
         self.process, fresh = self.start()
         self.ready(fresh)
         reply = self.request({"op": "status"})

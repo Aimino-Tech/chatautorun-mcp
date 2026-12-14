@@ -1,7 +1,7 @@
 """Chrome native host: binary stdio and authenticated loopback."""
 import argparse,json,os,queue,socket,struct,sys,threading
 from pathlib import Path
-from .portable import LIMIT,config,default_runtime,host_lock,write_private,server_request,server_response
+from .portable import LIMIT,config,default_runtime,host_lock,write_private,remove_endpoint,server_request,server_response
 from .protocol import checked_request, _unique_object
 from .identity import configured_origins
 
@@ -61,6 +61,9 @@ def serve(runtime,origin):
         if sys.platform=="win32":listener.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
         listener.bind(("127.0.0.1",0));listener.listen(4);listener.settimeout(.25)
         endpoint=runtime/"endpoint.json"
+        # Invalidate a crashed host endpoint before advertising a new session.
+        # The exclusive lock prevents another live host from owning this path.
+        remove_endpoint(endpoint)
         try:
             native_write({"type":"hello","actor":actor,"features":["user_shared_response"]})
             if inbox.get(timeout=6)!={"type":"ready"}:raise ValueError("handshake")
@@ -93,7 +96,7 @@ def serve(runtime,origin):
                     data=json.dumps(value,ensure_ascii=True,separators=(",",":")).encode()
                     try:server_response(conn,key,nonce,data)
                     except OSError:pass
-        finally:endpoint.unlink(missing_ok=True)
+        finally:remove_endpoint(endpoint)
 
 def main():
     if sys.platform=="win32":
@@ -107,7 +110,7 @@ def main():
     a=p.parse_args()
     try:serve(a.runtime,a.origin)
     except (ValueError,OSError,EOFError,queue.Empty) as e:
-        print("SB11 host stopped:",type(e).__name__,file=sys.stderr)
+        print("SB11 host stopped:",type(e).__name__, "errno=",getattr(e,"errno",None), "winerror=",getattr(e,"winerror",None),file=sys.stderr)
         return 1
     return 0
 

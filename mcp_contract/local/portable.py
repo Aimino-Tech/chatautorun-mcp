@@ -45,6 +45,25 @@ def init_runtime(path):
         if sys.platform=="win32":_win_private(path,True)
     check_private(path,True)
 
+def _retry_windows_file_operation(operation):
+    # Windows readers may briefly hold handles without FILE_SHARE_DELETE.
+    # Retry only bounded file-sharing errors, never bypass ACL validation.
+    deadline=time.monotonic()+2
+    while True:
+        try:return operation()
+        except OSError as error:
+            if sys.platform!="win32" or getattr(error,"winerror",None) not in (5,32,33) or time.monotonic()>=deadline:
+                raise
+            time.sleep(.025)
+
+
+def remove_endpoint(path):
+    # Called only by the native host while holding the runtime lock.
+    try:check_private(path)
+    except FileNotFoundError:return
+    _retry_windows_file_operation(lambda:path.unlink(missing_ok=True))
+
+
 def write_private(path,data):
     tmp=path.with_name(path.name+"."+secrets.token_hex(8)+".tmp")
     try:
@@ -53,7 +72,7 @@ def write_private(path,data):
             if sys.platform=="win32":_win_private(tmp,True)
             f.write(data)
         check_private(tmp)
-        os.replace(tmp,path)
+        _retry_windows_file_operation(lambda:os.replace(tmp,path))
     finally:tmp.unlink(missing_ok=True)
 
 def read_private(path,maxlen=4096):
