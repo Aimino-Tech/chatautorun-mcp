@@ -1,9 +1,8 @@
-name: MCP contract and Digital Twin qualification
+name: MCP manual fallback: cross-platform contracts and Digital Twin
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # Automatic PR/push qualification runs on IONOS Woodpecker, not GitHub-hosted runners.
+  # This workflow remains available only as an explicit manual fallback.
   workflow_dispatch:
     inputs:
       sb11_ref:
