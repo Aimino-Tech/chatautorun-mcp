@@ -28,13 +28,13 @@ steps:
       - |
         set -eu
         test "$(git rev-parse HEAD)" = "${CI_COMMIT_SHA:?Woodpecker must provide the exact MCP commit SHA}"
-        apt-get update -qq
-        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git openssl ca-certificates util-linux >/dev/null
-        rm -rf /var/lib/apt/lists/*
         test -n "${SB11_REPO_TOKEN:-}" || {
           echo "Missing Woodpecker secret sb11_repo_token (read-only Contents access to Aimino-Tech/sb_011_chatgpt-tool-suite-hardened)." >&2
           exit 1
         }
+        apt-get update -qq
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git openssl ca-certificates util-linux >/dev/null
+        rm -rf /var/lib/apt/lists/*
 
         # Until SB11 PR #110 is merged, use its bounded recovery-test branch.
         # Set the Woodpecker repository variable SB11_REF=main after that merge.
