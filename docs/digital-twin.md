@@ -31,21 +31,21 @@ It is not a substitute for the actual companion browser qualification.
 
 ## Run locally
 
-Use Linux with Python 3.12, Git, OpenSSL and Playwright Chromium installed. Check out both private repositories and install the MCP candidate from its own checkout:
+Use Linux with Python 3.12, Git, OpenSSL and Chromium system libraries. With both repositories already available locally, run the launcher from the MCP checkout (no GitHub token required):
 
 ```bash
-python -m pip install '.[qa]'
-python -m playwright install chromium
-python -m unittest discover -s mcp_contract -v
-python -m mcp_contract.qa_cli_wait
-chatautorun-twin \
+python -m mcp_contract.qa_local_gate \
+  --mcp-root /path/to/mcp \
   --sb11-root /path/to/sb11 \
-  --mcp-root . \
-  --repeat 3 \
-  --evidence-dir artifacts/digital-twin/local-qualification
+  --mcp-ref <exact-40-character-mcp-commit> \
+  --sb11-ref <exact-40-character-sb11-commit> \
+  --evidence-dir /path/to/unique-evidence \
+  --repetitions 1
 ```
 
-The evidence directory must not already exist. Keep it with the build logs; do not delete failed runs.
+Use `--repetitions 3` for the nightly qualification. The launcher creates disposable detached worktrees of both pinned commits and a fresh Python virtual environment, installs the exact MCP candidate and Playwright Chromium, runs the existing full qualification separately for each repetition and invokes the same evidence aggregator as CI. It never checks out another branch in a developer's working tree, fetches private repositories or touches a live browser profile. A failed stage aborts the gate and preserves its logs. Reusing an existing evidence directory is rejected. Only exit code zero with `qualification.json` is a qualified result; a browser marker or a partial log is not enough. Keep all receipts and logs, including failures.
+
+For debugging a single phase, the existing `chatautorun-twin --sb11-root ... --mcp-root ... --repeat 1 --evidence-dir ...` command remains available after installing `.[qa]` into an isolated environment. This lower-level command is not the local aggregate gate.
 
 ## GitHub Actions
 
