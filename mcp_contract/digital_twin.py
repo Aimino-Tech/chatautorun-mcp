@@ -18,6 +18,7 @@ import sys
 import time
 
 from mcp_contract.local.suite import TOOLS_LOCAL
+from mcp_contract.local.snapshot import NAMES as EXPORT_TOOLS
 
 
 def run_step(command, cwd, evidence, *, env=None, timeout=600):
@@ -44,6 +45,26 @@ def git_head(root):
     ).strip()
 
 
+
+def verify_probe_output(output, version):
+    """Fail closed on missing, duplicate, or unexpected coverage evidence."""
+    def coverage(prefix, expected):
+        markers = re.findall(r"^" + prefix + r" (.+)$", output, re.M)
+        if len(markers) != 1:
+            raise RuntimeError(f"Missing or duplicate {prefix} marker")
+        values = json.loads(markers[0])
+        if not isinstance(values, list) or len(values) != len(expected) or set(values) != expected:
+            raise RuntimeError(f"Incomplete or invalid {prefix} coverage")
+        return values
+    live = coverage("MCP_TOOL_COVERAGE", TOOLS_LOCAL)
+    exported = coverage("MCP_EXPORT_TOOL_COVERAGE", EXPORT_TOOLS)
+    if output.splitlines().count("MCP_NATIVE_FAULT_CASES_PASS") != 1:
+        raise RuntimeError("Missing or duplicate fault-case completion marker")
+    if output.splitlines().count(f"MCP_NATIVE_BROWSER_ALL_PASS {version}") != 1:
+        raise RuntimeError("No exact-version terminal PASS")
+    return dict(tools=live, export_tools=exported,
+                checks=len(re.findall(r"^PASS ", output, re.M)))
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sb11-root", required=True, type=Path,
@@ -51,10 +72,13 @@ def main(argv=None):
     parser.add_argument("--mcp-root", type=Path, default=Path.cwd(),
                         help="Source checkout of the installed MCP candidate")
     parser.add_argument("--repeat", type=int, default=3)
-    parser.add_argument("--evidence-dir", type=Path, default=Path("artifacts/mcp-twin"))
+    parser.add_argument("--evidence-dir", type=Path, default=None,
+                        help="Fresh evidence directory (default: unique run directory)")
     args = parser.parse_args(argv)
     sb11, mcp_root = args.sb11_root.resolve(), args.mcp_root.resolve()
-    evidence = args.evidence_dir.resolve()
+    from datetime import datetime, timezone
+    evidence = (args.evidence_dir or Path("artifacts/mcp-twin") /
+                datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")).resolve()
     if not 1 <= args.repeat <= 20:
         parser.error("--repeat must be 1..20")
     required = (sb11 / "tests/mcp_native_browser_probe.py",
@@ -67,19 +91,25 @@ def main(argv=None):
         parser.error("The native Chromium twin currently supports Linux")
     from playwright.sync_api import sync_playwright
     evidence.mkdir(parents=True, exist_ok=True)
+    print("EVIDENCE", evidence, flush=True)
     result_path = evidence / "result.json"
+    if result_path.exists():
+        parser.error("Evidence directory already contains a run; choose a fresh directory")
     result = {
         "status": "RUNNING", "mcp_revision": git_head(mcp_root),
         "sb11_revision": git_head(sb11),
         "mcp_version": importlib.metadata.version("sb11-local-mcp"),
         "mcp_sdk": importlib.metadata.version("mcp"),
         "playwright": importlib.metadata.version("playwright"),
-        "expected_tools": sorted(TOOLS_LOCAL), "requested_runs": args.repeat,
+        "expected_tools": sorted(TOOLS_LOCAL), "expected_export_tools": sorted(EXPORT_TOOLS),
+        "requested_runs": args.repeat,
         "runs": [],
     }
 
     def save():
-        result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        temp = result_path.with_suffix(".tmp")
+        temp.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        temp.replace(result_path)
 
     save()
     started = time.monotonic()
@@ -116,13 +146,7 @@ def main(argv=None):
             try:
                 output = run_step([sys.executable, "tests/mcp_native_browser_probe.py"],
                                   sb11, evidence / f"native-{n}.log", env=env)
-                markers = re.findall(r"^MCP_TOOL_COVERAGE (.+)$", output, re.M)
-                if len(markers) != 1 or set(json.loads(markers[0])) != TOOLS_LOCAL:
-                    raise RuntimeError("Missing or incomplete actual MCP tool coverage")
-                if output.splitlines().count(f"MCP_NATIVE_BROWSER_ALL_PASS {version}") != 1:
-                    raise RuntimeError("No exact-version terminal PASS")
-                receipt.update(status="PASS", checks=len(re.findall(r"^PASS ", output, re.M)),
-                               tools=json.loads(markers[0]))
+                receipt.update(status="PASS", **verify_probe_output(output, version))
             except Exception:
                 receipt["status"] = "FAIL"
                 raise

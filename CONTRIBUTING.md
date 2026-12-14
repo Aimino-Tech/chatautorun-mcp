@@ -36,3 +36,12 @@ written to `artifacts/mcp-twin/`. The companion integration CI runs this
 same gate using an explicitly selected MCP commit. Its private checkout is
 not required for the public contract-only CI; keep private source and
 credentials out of public jobs.
+
+The full gate additionally verifies the opt-in export catalog and performs
+real native fault cases (parallel idempotency, invalid repeat boundaries,
+maximum batch size, partial batch failure, foreign actor rejection, exact
+historical response with no live mutation). CLI tests use isolated
+installation and diagnostics subprocesses on Linux. Use a fresh venv with
+all dependencies installed locally, not inherited user-site dependencies.
+Evidence directories are unique by default and cannot overwrite a prior
+receipt. The current native browser test supports Linux, not Windows/Dots.
