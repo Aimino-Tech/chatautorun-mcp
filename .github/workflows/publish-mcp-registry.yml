@@ -1,0 +1,64 @@
+name: Publish MCP Registry
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'Aimino-Tech/chatautorun-mcp' && github.ref == 'refs/heads/main' && github.actor_id == '178603690'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: mcp-registry-publication
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Confirm exact public PyPI release and registry descriptor
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, pathlib
+          with urllib.request.urlopen("https://pypi.org/pypi/chatautorun-mcp/0.2.3/json", timeout=20) as r:
+              data = json.load(r)
+          assert data["info"]["name"] == "chatautorun-mcp" and data["info"]["version"] == "0.2.3"
+          assert "mcp-name: io.github.aimino-tech/chatautorun-mcp" in data["info"]["description"]
+          assert {f["filename"]:f["digests"]["sha256"] for f in data["urls"]} == {
+              "chatautorun_mcp-0.2.3-py3-none-any.whl":"e29af93885f2d3c96757ed3e863eaa39e66642e80ab6c85ce25baa62987e947d",
+              "chatautorun_mcp-0.2.3.tar.gz":"e6f8d1920847040cb7a2f0ea748d3dd5c224de0378925d121537b148c4ae8182"}
+          server = json.loads(pathlib.Path("server.json").read_text())
+          assert server["name"] == "io.github.aimino-tech/chatautorun-mcp" and server["version"] == "0.2.3"
+          assert server["packages"] == [{"registryType":"pypi","identifier":"chatautorun-mcp","version":"0.2.3","transport":{"type":"stdio"},"runtimeHint":"uvx"}]
+          print("Exact public package and descriptor verified.")
+          PY
+      - name: Install pinned official publisher
+        run: |
+          curl -fLsS --retry 2 --max-time 60 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.31/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo 'ad97f2a32da996c6844e8c3d2b93973a6b1970cb5353cf902c94f7283877c88f  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+      - name: Publish via GitHub OIDC
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+      - name: Verify public registry listing
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request
+          url = "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.aimino-tech%2Fchatautorun-mcp"
+          for i in range(24):
+              with urllib.request.urlopen(url,timeout=15) as r:
+                  d=json.load(r)
+              for entry in d.get("servers",[]):
+                  s=entry.get("server",entry)
+                  if s.get("name")=="io.github.aimino-tech/chatautorun-mcp" and s.get("version")=="0.2.3":
+                      assert any(p.get("identifier")=="chatautorun-mcp" and p.get("version")=="0.2.3" for p in s.get("packages",[]))
+                      print("PUBLIC MCP REGISTRY VERIFIED")
+                      raise SystemExit(0)
+              time.sleep(5)
+          raise SystemExit("Listing not visible yet; verify independently, do not republish blindly.")
+          PY
