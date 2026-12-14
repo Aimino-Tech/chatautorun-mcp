@@ -6,12 +6,19 @@ FIELDS={"status":set(),"list_chats":set(),"list":{"limit"},"lookup":{"request_id
         "enqueue":{"conversation_id","request_id","prompt","digest"}}
 ID=re.compile(r"[a-zA-Z0-9_.:@|+-]{1,220}")
 
+def _unique_object(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:raise ValueError("duplicate JSON field")
+        result[key]=value
+    return result
+
 def checked_request(raw,actor):
-    msg=json.loads(raw)
+    msg=json.loads(raw,object_pairs_hook=_unique_object)
     if not isinstance(msg,dict) or set(msg)!={"actor","command"} or msg["actor"]!=actor:
         raise ValueError("denied")
     c=msg["command"]
-    if not isinstance(c,dict) or c.get("op") not in FIELDS:
+    if not isinstance(c,dict) or not isinstance(c.get("op"),str) or c["op"] not in FIELDS:
         raise ValueError("invalid command")
     required=FIELDS[c["op"]]|{"op"}
     allowed=(required,required|{"expected_binding"})
@@ -21,4 +28,6 @@ def checked_request(raw,actor):
         raise ValueError("invalid fields")
     if c["op"] in ("enqueue","list","shared_result","completion","response","complete_response") and "expected_binding" not in c:
         raise ValueError("binding required")
+    if "expected_binding" in c and not isinstance(c["expected_binding"],dict):
+        raise ValueError("invalid binding")
     return c
