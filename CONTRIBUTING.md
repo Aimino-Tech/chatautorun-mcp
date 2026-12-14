@@ -14,3 +14,34 @@ python -m unittest discover -s mcp_contract -v
 Submit focused pull requests with regression tests, preserve client neutrality and explicit browser authorization, and document compatibility limitations. Synthetic tests are not a substitute for live browser acceptance. See [release checks](docs/release.md).
 
 By contributing, you agree that your contributions are licensed under the project's MIT license. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Full native Digital Twin gate
+
+The contract suite is not sufficient to qualify an MCP release. For the full
+functional gate, use the existing companion Digital Twin checkout (SB11) and
+an isolated Linux Python environment:
+
+```sh
+python -m pip install . 'playwright==1.58.0'
+python -m playwright install --with-deps chromium
+python -m mcp_contract.digital_twin --sb11-root /path/to/companion --repeat 3
+```
+
+This command runs the candidate's existing contract tests, builds the exact
+companion ZIP, starts the actual MCP stdio server, real native host and
+Chromium, and tests every advertised local tool against the companion's
+canonical provider fixture. Missing checkout, missing coverage or failed
+repetition is a failure, never a skipped green gate. Receipts and logs are
+written to `artifacts/mcp-twin/`. The companion integration CI runs this
+same gate using an explicitly selected MCP commit. Its private checkout is
+not required for the public contract-only CI; keep private source and
+credentials out of public jobs.
+
+The full gate additionally verifies the opt-in export catalog and performs
+real native fault cases (parallel idempotency, invalid repeat boundaries,
+maximum batch size, partial batch failure, foreign actor rejection, exact
+historical response with no live mutation). CLI tests use isolated
+installation and diagnostics subprocesses on Linux. Use a fresh venv with
+all dependencies installed locally, not inherited user-site dependencies.
+Evidence directories are unique by default and cannot overwrite a prior
+receipt. The current native browser test supports Linux, not Windows/Dots.
