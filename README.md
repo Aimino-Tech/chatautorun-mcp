@@ -59,4 +59,4 @@ Verify the connection to my approved ChatGPT tab.
 
 ## Quality and Digital Twin
 
-The MCP release is qualified against the real private SB11 companion with a three-run Chromium Digital Twin. See [docs/digital-twin.md](docs/digital-twin.md) for coverage, local execution, CI setup and evidence rules. The CI gate requires the read-only SB11_REPO_TOKEN Actions secret; it fails clearly rather than substituting mocks or silently skipping the companion.
+The primary CI gate is the real MCP ↔ SB11 Chromium Digital Twin on IONOS Woodpecker: one exact-pair qualification per pull request/main push and three independent runs on the configured nightly cron. It uses isolated browser profiles, the real native host and MCP transport, and preserves machine-verifiable receipts and logs. See [docs/digital-twin.md](docs/digital-twin.md) for coverage, local execution, Woodpecker setup and evidence rules. GitHub Actions remains a manual fallback only.
