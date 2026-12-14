@@ -94,3 +94,11 @@ class EvidenceVerificationTest(unittest.TestCase):
             self.assertNotEqual(initial["changes_sha256"],modified["changes_sha256"])
             (root/"new_test.py").write_text("assert True")
             self.assertNotEqual(modified["changes_sha256"],source_identity(root)["changes_sha256"])
+
+    def test_streaming_marker_mandatory(self):
+        from mcp_contract.digital_twin import verify_streaming_output
+        self.assertEqual(verify_streaming_output("PASS final\nMCP_BROWSER_STREAMING_ALL_PASS 2.0.33", "2.0.33"), 1)
+        for value in ("PASS partial", "MCP_BROWSER_STREAMING_ALL_PASS 2.0.32",
+                      "MCP_BROWSER_STREAMING_ALL_PASS 2.0.33\nMCP_BROWSER_STREAMING_ALL_PASS 2.0.33"):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                verify_streaming_output(value, "2.0.33")

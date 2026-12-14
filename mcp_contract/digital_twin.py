@@ -81,6 +81,13 @@ def verify_capacity_output(output, version):
     return len(re.findall(r"^PASS ", output, re.M))
 
 
+def verify_streaming_output(output, version):
+    marker = f"MCP_BROWSER_STREAMING_ALL_PASS {version}"
+    if output.splitlines().count(marker) != 1:
+        raise RuntimeError("Missing or duplicate exact-version browser streaming PASS")
+    return len(re.findall(r"^PASS ", output, re.M))
+
+
 def source_identity(root):
     # The Git revision alone is insufficient for a dirty development checkout.
     # Record the exact source changes, excluding only generated output paths.
@@ -116,6 +123,7 @@ def main(argv=None):
     required = (sb11 / "tests/mcp_native_browser_probe.py",
                 sb11 / "tests/mcp_browser_recovery_e2e.py",
                 sb11 / "tests/mcp_browser_capacity_e2e.py",
+                sb11 / "tests/mcp_browser_streaming_e2e.py",
                 sb11 / "tests/fixtures/chatgpt-queue.html",
                 sb11 / "tools/build_store.py",
                 mcp_root / "mcp_contract/local/server.py")
@@ -190,6 +198,9 @@ def main(argv=None):
                 capacity = run_step([sys.executable, "tests/mcp_browser_capacity_e2e.py"],
                                     sb11, evidence / f"capacity-{n}.log", env=env)
                 receipt.update(capacity_checks=verify_capacity_output(capacity, version))
+                streaming = run_step([sys.executable, "tests/mcp_browser_streaming_e2e.py"],
+                                     sb11, evidence / f"streaming-{n}.log", env=env)
+                receipt.update(streaming_checks=verify_streaming_output(streaming, version))
                 if {"mcp": source_identity(mcp_root), "sb11": source_identity(sb11)} != sources:
                     raise RuntimeError("Source changed during qualification")
                 receipt["status"] = "PASS"
