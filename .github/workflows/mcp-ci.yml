@@ -1,10 +1,21 @@
-name: MCP contract tests
+name: MCP contract and Digital Twin qualification
+
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      sb11_ref:
+        description: SB11 branch, tag or commit to qualify (defaults to main)
+        required: false
+        default: main
+        type: string
+  schedule:
+    - cron: '30 2 * * *'
+
 permissions:
   contents: read
+
 jobs:
   test:
     strategy:
@@ -27,3 +38,60 @@ jobs:
       - run: sb11-install --help
       - run: sb11-check --help
       - run: chatautorun-twin --help
+
+  digital-twin:
+    needs: test
+    # Forks cannot receive the private companion read token.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Require read-only SB11 repository token
+        env:
+          SB11_REPO_TOKEN: ${{ secrets.SB11_REPO_TOKEN }}
+        run: |
+          if [ -z "$SB11_REPO_TOKEN" ]; then
+            echo "::error::Configure SB11_REPO_TOKEN with read-only Contents access to Aimino-Tech/sb_011_chatgpt-tool-suite-hardened."
+            exit 1
+          fi
+
+      - name: Checkout the real SB11 companion
+        uses: actions/checkout@v4
+        with:
+          repository: Aimino-Tech/sb_011_chatgpt-tool-suite-hardened
+          ref: ${{ github.event.inputs.sb11_ref || 'main' }}
+          token: ${{ secrets.SB11_REPO_TOKEN }}
+          path: sb11
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install MCP Digital Twin dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install '.[qa]'
+          python -m playwright install --with-deps chromium
+
+      - name: Run three independent real-companion Digital Twin qualifications
+        run: |
+          root="artifacts/digital-twin/${{ github.run_id }}-${{ github.run_attempt }}"
+          mkdir -p "$root"
+          for n in 1 2 3; do
+            chatautorun-twin --sb11-root sb11 --mcp-root . --repeat 1 --evidence-dir "$root/mcp-twin-$n"
+          done
+          python -m mcp_contract.qa_aggregate --root "$root" --mcp-ref "$(git rev-parse HEAD)" --sb11-ref "$(git -C sb11 rev-parse HEAD)" --repetitions 3 --output "$root/qualification.json"
+
+      - name: Preserve Digital Twin evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-digital-twin-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/digital-twin/
+          if-no-files-found: warn
+          retention-days: 30

@@ -56,3 +56,7 @@ Verify the connection to my approved ChatGPT tab.
 <p align="center">
   <a href="LICENSE">MIT</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/Aimino-Tech/chatautorun-mcp/issues">Issues</a> · <a href="https://aimino.de/">Aimino</a>
 </p>
+
+## Quality and Digital Twin
+
+The MCP release is qualified against the real private SB11 companion with a three-run Chromium Digital Twin. See [docs/digital-twin.md](docs/digital-twin.md) for coverage, local execution, CI setup and evidence rules. The CI gate requires the read-only SB11_REPO_TOKEN Actions secret; it fails clearly rather than substituting mocks or silently skipping the companion.

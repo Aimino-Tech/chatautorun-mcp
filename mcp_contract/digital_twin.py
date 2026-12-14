@@ -93,6 +93,22 @@ def verify_streaming_output(output, version):
     return len(re.findall(r"^PASS ", output, re.M))
 
 
+def verify_capture_output(output):
+    """Require the provider-toolbar clone regression to complete exactly once."""
+    marker = "CAPTURE_CLONE_E2E_PASS"
+    if output.splitlines().count(marker) != 1:
+        raise RuntimeError("Missing or duplicate browser capture-clone PASS")
+    return len(re.findall(r"^PASS ", output, re.M)) or 1
+
+
+def verify_persistent_composer_output(output):
+    """Require the bounded Persistent composer lifecycle/UI regression."""
+    marker = "PERSISTENT_COMPOSER_TWIN_PASS"
+    if output.splitlines().count(marker) != 1:
+        raise RuntimeError("Missing or duplicate Persistent composer Digital Twin PASS")
+    return len(re.findall(r"^PASS ", output, re.M)) or 1
+
+
 def source_identity(root):
     # The Git revision alone is insufficient for a dirty development checkout.
     # Record the exact source changes, excluding only generated output paths.
@@ -142,6 +158,8 @@ def main(argv=None):
                 sb11 / "tests/mcp_browser_recovery_e2e.py",
                 sb11 / "tests/mcp_browser_capacity_e2e.py",
                 sb11 / "tests/mcp_browser_streaming_e2e.py",
+                sb11 / "tests/browser_capture_clone_e2e.py",
+                sb11 / "tests/browser_persistent_composer_e2e.py",
                 sb11 / "tests/fixtures/chatgpt-queue.html",
                 sb11 / "tools/build_store.py",
                 mcp_root / "mcp_contract/local/server.py")
@@ -225,6 +243,10 @@ def main(argv=None):
                 receipt.update(capacity_checks=verify_capacity_output(capacity, version))
                 streaming = browser_step("tests/mcp_browser_streaming_e2e.py", evidence / f"streaming-{n}.log", env)
                 receipt.update(streaming_checks=verify_streaming_output(streaming, version))
+                capture = browser_step("tests/browser_capture_clone_e2e.py", evidence / f"capture-{n}.log", env)
+                receipt.update(capture_checks=verify_capture_output(capture))
+                persistent = browser_step("tests/browser_persistent_composer_e2e.py", evidence / f"persistent-{n}.log", env)
+                receipt.update(persistent_checks=verify_persistent_composer_output(persistent))
                 if {"mcp": source_identity(mcp_root), "sb11": source_identity(sb11)} != sources:
                     raise RuntimeError("Source changed during qualification")
                 receipt["status"] = "PASS"
