@@ -65,6 +65,13 @@ def verify_probe_output(output, version):
     return dict(tools=live, export_tools=exported,
                 checks=len(re.findall(r"^PASS ", output, re.M)))
 
+def verify_recovery_output(output, version):
+    marker = f"MCP_BROWSER_RECOVERY_ALL_PASS {version}"
+    if output.splitlines().count(marker) != 1:
+        raise RuntimeError("Missing or duplicate exact-version browser recovery PASS")
+    return len(re.findall(r"^PASS ", output, re.M))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sb11-root", required=True, type=Path,
@@ -82,6 +89,7 @@ def main(argv=None):
     if not 1 <= args.repeat <= 20:
         parser.error("--repeat must be 1..20")
     required = (sb11 / "tests/mcp_native_browser_probe.py",
+                sb11 / "tests/mcp_browser_recovery_e2e.py",
                 sb11 / "tests/fixtures/chatgpt-queue.html",
                 sb11 / "tools/build_store.py",
                 mcp_root / "mcp_contract/local/server.py")
@@ -146,7 +154,10 @@ def main(argv=None):
             try:
                 output = run_step([sys.executable, "tests/mcp_native_browser_probe.py"],
                                   sb11, evidence / f"native-{n}.log", env=env)
-                receipt.update(status="PASS", **verify_probe_output(output, version))
+                receipt.update(**verify_probe_output(output, version))
+                recovery = run_step([sys.executable, "tests/mcp_browser_recovery_e2e.py"],
+                                    sb11, evidence / f"recovery-{n}.log", env=env)
+                receipt.update(status="PASS", recovery_checks=verify_recovery_output(recovery, version))
             except Exception:
                 receipt["status"] = "FAIL"
                 raise

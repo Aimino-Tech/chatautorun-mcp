@@ -54,3 +54,11 @@ class EvidenceVerificationTest(unittest.TestCase):
                 verify_probe_output("\n".join(variant),"2.0.32")
         with self.assertRaises(RuntimeError):
             verify_probe_output("\n".join(lines),"2.0.33")
+
+    def test_browser_recovery_marker_mandatory(self):
+        from mcp_contract.digital_twin import verify_recovery_output
+        self.assertEqual(verify_recovery_output("PASS recovered\nMCP_BROWSER_RECOVERY_ALL_PASS 2.0.33", "2.0.33"), 1)
+        for value in ("PASS recovered", "MCP_BROWSER_RECOVERY_ALL_PASS 2.0.32",
+                      "MCP_BROWSER_RECOVERY_ALL_PASS 2.0.33\nMCP_BROWSER_RECOVERY_ALL_PASS 2.0.33"):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                verify_recovery_output(value, "2.0.33")
