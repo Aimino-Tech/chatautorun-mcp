@@ -4,6 +4,7 @@ from dataclasses import asdict
 from pathlib import Path
 from mcp_contract.adapter import Adapter, Binding, Job, RequestLookup, RequestConflict, RouteChanged, ProviderResult
 from .provider_sdk import ResponseProvider, ResponseRequest
+from .protocol import _unique_object
 
 LIMIT=1024*1024
 
@@ -30,7 +31,7 @@ class LocalRPC:
             writer.write(raw);await asyncio.wait_for(writer.drain(),2)
             line=await asyncio.wait_for(reader.readline(),7)
             if not line.endswith(b"\n") or len(line)>LIMIT:raise ValueError("unconfirmed")
-            result=json.loads(line)
+            result=json.loads(line,object_pairs_hook=_unique_object)
             return self.checked(result,op)
         finally:
             writer.close()

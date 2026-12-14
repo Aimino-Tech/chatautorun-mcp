@@ -45,3 +45,22 @@ installation and diagnostics subprocesses on Linux. Use a fresh venv with
 all dependencies installed locally, not inherited user-site dependencies.
 Evidence directories are unique by default and cannot overwrite a prior
 receipt. The current native browser test supports Linux, not Windows/Dots.
+
+
+### Required developer checks
+
+Run the fast suite from the MCP checkout before committing any change:
+```sh
+python -m unittest discover -s mcp_contract -v
+```
+For a full development run use the native Digital Twin command above.
+The full gate additionally checks a real 31-second CLI wait, native-host
+reconnection, browser restart, 100 queued jobs, exact large Unicode
+answers, and delayed/streaming responses. Never substitute the legacy
+Unix-socket unit/integration suite for the actual Chrome native transport.
+
+For release, the companion CI runs three separate clean-checkout jobs and
+validates their artifacts using `python -m mcp_contract.qa_aggregate`.
+The aggregator requires three distinct run IDs, matching exact source
+revisions, build hash, dependency versions and complete stage logs.
+A local `--allow-dirty` run is development evidence only.
