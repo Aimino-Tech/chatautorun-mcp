@@ -25,6 +25,9 @@ steps:
       - |
         set -eu
         test "$(git rev-parse HEAD)" = "${CI_COMMIT_SHA:?Woodpecker must provide the exact MCP commit SHA}"
+        apt-get update -qq
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git openssl ca-certificates util-linux >/dev/null
+        rm -rf /var/lib/apt/lists/*
         test -n "${SB11_REPO_TOKEN:-}" || {
           echo "Missing Woodpecker secret sb11_repo_token (read-only Contents access to Aimino-Tech/sb_011_chatgpt-tool-suite-hardened)." >&2
           exit 1
@@ -70,7 +73,12 @@ steps:
         evidence="/cache/mcp-digital-twin/chatautorun-mcp/${CI_COMMIT_SHA}/${CI_PIPELINE_NUMBER:-manual}-$(date -u +%Y%m%dT%H%M%SZ)"
         echo "MCP_DIGITAL_TWIN_SUBJECT mcp=${CI_COMMIT_SHA} sb11=${SB11_SHA} repetitions=${repetitions}"
         echo "MCP_DIGITAL_TWIN_EVIDENCE=$evidence"
-        python3 -m mcp_contract.qa_local_gate \
+        lock_dir=/cache/mcp-digital-twin/locks
+        mkdir -p "$lock_dir" "$(dirname "$evidence")"
+        lock_key="$(printf '%s:%s' "$CI_COMMIT_SHA" "$SB11_SHA" | sha256sum | cut -d' ' -f1)"
+        lock_file="$lock_dir/$lock_key.lock"
+        echo "MCP_DIGITAL_TWIN_LOCK=$lock_file"
+        flock -n "$lock_file" python3 -m mcp_contract.qa_local_gate \
           --mcp-root "$PWD" \
           --sb11-root /tmp/sb11 \
           --mcp-ref "$CI_COMMIT_SHA" \
