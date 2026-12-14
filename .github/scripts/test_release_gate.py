@@ -1,6 +1,6 @@
 import json
 import unittest
-from release_gate import check_approval, unique, GATES, REPO, OWNER_ID
+from release_gate import check_approval, unique, GATES, REPO, OWNER_ID, PROJECT
 
 SHA = "a" * 40
 URL = f"https://github.com/{REPO}/issues/3#issuecomment-123"
@@ -8,7 +8,7 @@ EVIDENCE = f"https://github.com/{REPO}/issues/3#issuecomment-122"
 
 class ApprovalTests(unittest.TestCase):
     def setUp(self):
-        self.record = dict(commit=SHA, version="0.2.3", companion_sha256="b" * 64, evidence_url=EVIDENCE, **dict.fromkeys(GATES, "PASS"))
+        self.record = dict(project=PROJECT, commit=SHA, version="0.2.3", companion_sha256="b" * 64, evidence_url=EVIDENCE, **dict.fromkeys(GATES, "PASS"))
         self.comment = dict(id=123, html_url=URL, issue_url=f"https://api.github.com/repos/{REPO}/issues/3", user={"id": OWNER_ID}, author_association="MEMBER")
 
     def check(self, url=URL, sha=SHA, version="0.2.3"):
@@ -71,7 +71,7 @@ class ApprovalTests(unittest.TestCase):
 class PackagePreviewTests(unittest.TestCase):
     def setUp(self):
         from release_gate import PACKAGE_GATES, PACKAGE_SCOPE
-        self.record = dict(commit=SHA, version="0.2.3", scope=PACKAGE_SCOPE,
+        self.record = dict(project=PROJECT, commit=SHA, version="0.2.3", scope=PACKAGE_SCOPE,
                            evidence_url=EVIDENCE, **dict.fromkeys(PACKAGE_GATES, "PASS"))
         self.comment = dict(id=123, html_url=URL,
                             issue_url=f"https://api.github.com/repos/{REPO}/issues/3",
@@ -128,7 +128,7 @@ class PackagePreviewTests(unittest.TestCase):
         from release_gate import check_live
         self.check()
         report = {"html_url": EVIDENCE, "issue_url": self.comment["issue_url"],
-                  "body": "PACKAGE-ACCEPTANCE: PASS\n" + SHA + " 0.2.3 package-only-preview"}
+                  "body": "PACKAGE-ACCEPTANCE: PASS\n" + SHA + " 0.2.3 " + PROJECT + " package-only-preview"}
         env = dict(GITHUB_REPOSITORY=REPO, GITHUB_REF="refs/heads/main", GH_TOKEN="test-only")
         with patch.dict("os.environ", env), patch("release_gate.get_json", side_effect=[self.comment, report, {"object":{"sha":SHA}}]):
             check_live(URL, SHA, "0.2.3")
@@ -137,3 +137,25 @@ class PackagePreviewTests(unittest.TestCase):
                 check_live(URL, SHA, "0.2.3")
         with patch.dict("os.environ", env), patch("release_gate.get_json", side_effect=[self.comment, report, {"object":{"sha":"c"*40}}]), self.assertRaises(ValueError):
             check_live(URL, SHA, "0.2.3")
+
+    def test_wrong_project(self):
+        self.record["project"] = "sb11-local-mcp"
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_issue_comment_never_publishes(self):
+        import os, tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from release_gate import gate
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)
+            event = p / "event.json"
+            event.write_text(json.dumps({"comment":{"html_url":URL}}))
+            env = dict(GITHUB_EVENT_PATH=str(event), GITHUB_EVENT_NAME="issue_comment",
+                       GITHUB_OUTPUT=str(p/"out"), GITHUB_STEP_SUMMARY=str(p/"summary"),
+                       GITHUB_SHA=SHA)
+            with patch.dict(os.environ, env), patch("release_gate.check_live") as approval:
+                gate("0.2.3")
+                approval.assert_not_called()
+            self.assertIn("publish=false", (p/"out").read_text())

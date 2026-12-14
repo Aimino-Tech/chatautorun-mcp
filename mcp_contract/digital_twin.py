@@ -160,7 +160,7 @@ def main(argv=None):
     result = {
         "status": "RUNNING", "run_id": uuid.uuid4().hex, "mcp_revision": git_head(mcp_root),
         "sb11_revision": git_head(sb11),
-        "mcp_version": importlib.metadata.version("sb11-local-mcp"),
+        "mcp_version": importlib.metadata.version("chatautorun-mcp"),
         "mcp_sdk": importlib.metadata.version("mcp"),
         "playwright": importlib.metadata.version("playwright"),
         "expected_tools": sorted(TOOLS_LOCAL), "expected_export_tools": sorted(EXPORT_TOOLS),
@@ -178,7 +178,7 @@ def main(argv=None):
     try:
         # Guard against accidentally testing a previously installed MCP package.
         # Compare the exact server and every shipped Python module with the source.
-        dist = importlib.metadata.distribution("sb11-local-mcp")
+        dist = importlib.metadata.distribution("chatautorun-mcp")
         installed_root = Path(dist.locate_file("mcp_contract")).resolve()
         source_root = mcp_root / "mcp_contract"
         for source in source_root.rglob("*.py"):

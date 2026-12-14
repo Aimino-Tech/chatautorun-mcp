@@ -7,12 +7,12 @@
     "url": "https://github.com/Aimino-Tech/chatautorun-mcp",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.3",
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "sb11-local-mcp",
-      "version": "0.2.0",
+      "identifier": "chatautorun-mcp",
+      "version": "0.2.3",
       "transport": {
         "type": "stdio"
       },

@@ -14,7 +14,7 @@ import urllib.request
 
 REPO = "Aimino-Tech/chatautorun-mcp"
 OWNER_ID = 178603690
-PROJECT = "sb11-local-mcp"
+PROJECT = "chatautorun-mcp"
 PREFIX = "RELEASE-APPROVED\n"
 PACKAGE_PREFIX = "PACKAGE-RELEASE-APPROVED\n"
 PACKAGE_GATES = ("build", "security_validation", "mcp_sdk", "clean_installation")
@@ -63,10 +63,11 @@ def check_approval(comment, url, sha, version):
     require(package or body.startswith(PREFIX), "release approval marker missing")
     record = json.loads(body[len(PACKAGE_PREFIX if package else PREFIX):], object_pairs_hook=unique)
     gates = PACKAGE_GATES if package else GATES
-    fields = {"commit", "version", "evidence_url", *gates}
+    fields = {"project", "commit", "version", "evidence_url", *gates}
     fields |= {"scope"} if package else {"companion_sha256"}
     require(isinstance(record, dict) and set(record) == fields, "approval schema mismatch")
     require(re.fullmatch(r"[0-9a-f]{40}", sha) and record["commit"] == sha and record["version"] == version, "stale release SHA/version")
+    require(record["project"] == PROJECT, "wrong distribution approval")
     if package:
         require(version == "0.2.3" and record["scope"] == PACKAGE_SCOPE, "package-only preview is restricted to v0.2.3")
     else:
@@ -90,9 +91,9 @@ def check_live(url, sha, version):
     require(evidence.get("html_url") == record["evidence_url"] and evidence.get("issue_url") == comment["issue_url"], "wrong evidence issue")
     report = evidence.get("body", "")
     if record.get("scope") == PACKAGE_SCOPE:
-        require(report.startswith("PACKAGE-ACCEPTANCE: PASS\n") and sha in report and version in report and PACKAGE_SCOPE in report, "exact package-only PASS report missing")
+        require(report.startswith("PACKAGE-ACCEPTANCE: PASS\n") and sha in report and version in report and PROJECT in report and PACKAGE_SCOPE in report, "exact package-only PASS report missing")
     else:
-        require(report.startswith("RELEASE-ACCEPTANCE: PASS\n") and sha in report and record["companion_sha256"] in report, "exact-release PASS report missing")
+        require(report.startswith("RELEASE-ACCEPTANCE: PASS\n") and sha in report and PROJECT in report and record["companion_sha256"] in report, "exact-release PASS report missing")
     require(get_json(f"{base}/git/ref/heads/main", token)["object"]["sha"] == sha, "main advanced: requalify before publishing")
 
 
@@ -104,10 +105,10 @@ def gate(version):
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     kind = os.environ["GITHUB_EVENT_NAME"]
     inputs = event.get("inputs") or {}
-    publish = kind == "issue_comment" or (kind == "workflow_dispatch" and inputs.get("publish") in ("true", True))
+    publish = kind == "workflow_dispatch" and inputs.get("publish") in ("true", True)
     url = ""
     if publish:
-        url = event["comment"]["html_url"] if kind == "issue_comment" else inputs.get("acceptance_evidence", "")
+        url = inputs.get("acceptance_evidence", "")
         check_live(url, os.environ["GITHUB_SHA"], version)
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
         f.write(f"publish={str(publish).lower()}\napproval_url={url}\n")
@@ -117,6 +118,7 @@ def gate(version):
 
 
 def prepublish(version):
+    require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch", "manual dispatch required for Trusted Publishing")
     check_live(os.environ["APPROVAL_URL"], os.environ["GITHUB_SHA"], version)
     try:
         pypi(version)
@@ -144,7 +146,7 @@ def verify(version):
         subprocess.run([sys.executable, "-m", "venv", "venv"], cwd=work, check=True)
         py = str(Path(work) / "venv/bin/python")
         subprocess.run([py, "-m", "pip", "--isolated", "install", "--no-cache-dir", "--index-url", "https://pypi.org/simple", f"{PROJECT}=={version}"], cwd=work, check=True)
-        subprocess.run([py, "-I", "-c", "import importlib.metadata as m,sys; assert m.version('sb11-local-mcp') == sys.argv[1]", version], cwd=work, check=True)
+        subprocess.run([py, "-I", "-c", "import importlib.metadata as m,sys; assert m.version(sys.argv[2]) == sys.argv[1]", version, PROJECT], cwd=work, check=True)
         for cmd in ("chatautorun-mcp", "chatautorun-install", "chatautorun-check"):
             subprocess.run([str(Path(work) / "venv/bin" / cmd), "--help"], cwd=work, check=True)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:

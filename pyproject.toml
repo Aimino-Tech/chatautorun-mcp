@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sb11-local-mcp"
+name = "chatautorun-mcp"
 version = "0.2.3"
 description = "Open-source ChatGPT Web MCP server for local AI agents, prompt automation and response retrieval."
 readme = "README.pypi.md"

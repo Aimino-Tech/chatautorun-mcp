@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rename the canonical Python distribution to chatautorun-mcp; preserve legacy sb11-local-mcp releases and CLI aliases. Package-only preview; signed-in browser compatibility remains separate.
+
 - Broaden product messaging to writing, research and coding with a universal manual-relay pain point and matching before/after illustrations.
 
 - Lead with coding outcomes, subscription value and automatic response waiting; add agent-led installation guide.
