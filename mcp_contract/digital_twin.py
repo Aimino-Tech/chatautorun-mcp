@@ -22,6 +22,26 @@ from mcp_contract.local.suite import TOOLS_LOCAL
 from mcp_contract.local.snapshot import NAMES as EXPORT_TOOLS
 
 
+# Browser phases have distinct, explicit budgets. The native multi-chat probe is
+# intentionally the longest; a dormant service-worker or browser lifecycle wait
+# must not consume the old generic 10-minute subprocess budget.
+BROWSER_STEP_TIMEOUTS = {
+    "tests/mcp_native_browser_probe.py": 480,
+    "tests/mcp_browser_recovery_e2e.py": 180,
+    "tests/mcp_browser_capacity_e2e.py": 300,
+    "tests/mcp_browser_streaming_e2e.py": 300,
+    "tests/browser_capture_clone_e2e.py": 180,
+    "tests/browser_persistent_composer_e2e.py": 240,
+}
+
+
+def browser_step_timeout(script):
+    try:
+        return BROWSER_STEP_TIMEOUTS[script]
+    except KeyError as exc:
+        raise ValueError(f"No explicit Digital Twin timeout configured for {script}") from exc
+
+
 def run_step(command, cwd, evidence, *, env=None, timeout=600):
     print("RUN", " ".join(map(str, command)), flush=True)
     with evidence.open("x", encoding="utf-8") as log:
@@ -232,7 +252,8 @@ def main(argv=None):
         save()
         def browser_step(script, log, env):
             verify_package(package, result["package_sha256"])
-            output = run_step([sys.executable, script], sb11, log, env=env)
+            timeout = browser_step_timeout(script)
+            output = run_step([sys.executable, script], sb11, log, env=env, timeout=timeout)
             verify_package(package, result["package_sha256"])
             return output
         env = os.environ.copy()
