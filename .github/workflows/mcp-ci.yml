@@ -26,3 +26,4 @@ jobs:
       - run: sb11-mcp --help
       - run: sb11-install --help
       - run: sb11-check --help
+      - run: chatautorun-twin --help

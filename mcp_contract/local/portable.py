@@ -3,6 +3,7 @@ import hmac,json,os,secrets,socket,stat,struct,sys,time
 from contextlib import contextmanager
 from pathlib import Path
 from .identity import configured_origins
+from .protocol import _unique_object
 
 LIMIT=1024*1024
 def default_runtime():
@@ -63,7 +64,7 @@ def read_private(path,maxlen=4096):
 
 def config(runtime):
     check_private(runtime,True)
-    c=json.loads(read_private(runtime/"config.json"))
+    c=json.loads(read_private(runtime/"config.json"),object_pairs_hook=_unique_object)
     if not isinstance(c,dict) or set(c) not in ({"actor","origin","key"},{"actor","origin","key","allowed_origins"}):raise ValueError("invalid config")
     configured_origins(c)
     key=bytes.fromhex(c["key"])
@@ -130,7 +131,8 @@ def server_response(sock,key,nonce,body):
 def exchange(runtime,actor,command):
     c,key=config(runtime)
     if c["actor"]!=actor:raise PermissionError("actor mismatch")
-    endpoint=json.loads(read_private(runtime/"endpoint.json"))
+    endpoint=json.loads(read_private(runtime/"endpoint.json"),object_pairs_hook=_unique_object)
+    if not isinstance(endpoint,dict):raise ValueError("invalid endpoint")
     port=endpoint.get("port")
     if type(port) is not int or not 1<=port<=65535:raise ValueError("invalid endpoint")
     raw=json.dumps({"actor":actor,"command":command},ensure_ascii=True,separators=(",",":")).encode()
@@ -145,4 +147,6 @@ def exchange(runtime,actor,command):
         reply=recv_frame(sock)
         if len(reply)<33 or not hmac.compare_digest(reply[:32],mac(key,b"response",nonce,reply[32:])):
             raise PermissionError("unverified response")
-        return json.loads(reply[32:])
+        value=json.loads(reply[32:],object_pairs_hook=_unique_object)
+        if not isinstance(value,dict):raise ValueError("invalid response")
+        return value

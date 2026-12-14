@@ -64,3 +64,18 @@ validates their artifacts using `python -m mcp_contract.qa_aggregate`.
 The aggregator requires three distinct run IDs, matching exact source
 revisions, build hash, dependency versions and complete stage logs.
 A local `--allow-dirty` run is development evidence only.
+
+
+### Direct MCP-folder QA entry point
+
+From an isolated Linux virtual environment in the MCP checkout:
+
+```sh
+python -m pip install '.[qa]'
+python -m playwright install --with-deps chromium
+chatautorun-twin --sb11-root /path/to/companion --repeat 3
+```
+
+This is the same strict runner as `python -m mcp_contract.digital_twin`.
+The companion source remains mandatory; no production browser profile is used.
+The QA extra is optional and is not installed for ordinary MCP users.

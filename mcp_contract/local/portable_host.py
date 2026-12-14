@@ -2,7 +2,7 @@
 import argparse,json,os,queue,socket,struct,sys,threading
 from pathlib import Path
 from .portable import LIMIT,config,default_runtime,host_lock,write_private,server_request,server_response
-from .protocol import checked_request
+from .protocol import checked_request, _unique_object
 from .identity import configured_origins
 
 def native_exact(n):
@@ -16,7 +16,7 @@ def native_exact(n):
 def native_read():
     n=struct.unpack("=I",native_exact(4))[0]
     if not 0<n<=LIMIT:raise ValueError("oversize native frame")
-    return json.loads(native_exact(n))
+    return json.loads(native_exact(n),object_pairs_hook=_unique_object)
 
 def native_write(value):
     body=json.dumps(value,ensure_ascii=True,separators=(",",":")).encode()
@@ -46,7 +46,11 @@ def serve(runtime,origin):
                         events[v["job_id"]]=v
                     continue
                 inbox.put(msg,timeout=1)
-        except (EOFError,ValueError,OSError,queue.Full):closed.set()
+        except (EOFError,ValueError,OSError,queue.Full):
+            closed.set()
+            # Wake an outstanding RPC immediately on malformed input or EOF.
+            try:inbox.put_nowait(None)
+            except queue.Full:pass
     threading.Thread(target=reader,daemon=True).start()
     with host_lock(runtime),socket.socket(socket.AF_INET,socket.SOCK_STREAM) as listener:
         # Re-read after acquiring the exclusive lock to prevent stale config

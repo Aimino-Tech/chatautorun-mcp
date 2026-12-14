@@ -14,6 +14,9 @@ requires-python = ">=3.11"
 license = {file = "LICENSE"}
 dependencies = ["mcp==1.30.0", "pywin32==311; sys_platform == 'win32'"]
 
+[project.optional-dependencies]
+qa = ["playwright==1.58.0"]
+
 [project.urls]
 Repository = "https://github.com/Aimino-Tech/chatautorun-mcp"
 Homepage = "https://github.com/Aimino-Tech/chatautorun-mcp"
@@ -25,6 +28,7 @@ Changelog = "https://github.com/Aimino-Tech/chatautorun-mcp/blob/main/CHANGELOG.
 chatautorun-mcp = "mcp_contract.local.server:main"
 chatautorun-install = "mcp_contract.local.install:main"
 chatautorun-check = "mcp_contract.local.check:main"
+chatautorun-twin = "mcp_contract.digital_twin:main"
 sb11-mcp = "mcp_contract.local.server:main"
 sb11-native = "mcp_contract.local.portable_host:main"
 sb11-install = "mcp_contract.local.install:main"
