@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from mcp_contract.qa_aggregate import qualify
@@ -44,7 +45,22 @@ class AggregateTests(unittest.TestCase):
     def test_exact_three_valid_receipts(self):
         r=qualify(self.root,MCP,SB11)
         self.assertEqual(len(r["runs"]),3)
+        self.assertEqual(r["requested_repetitions"],3)
         self.assertEqual(r["package_sha256"],DIGEST)
+
+    def test_exact_one_valid_receipt_for_fast_gate(self):
+        shutil.rmtree(self.root/"mcp-twin-2")
+        shutil.rmtree(self.root/"mcp-twin-3")
+        r=qualify(self.root,MCP,SB11,repetitions=1)
+        self.assertEqual(len(r["runs"]),1)
+        self.assertEqual(r["requested_repetitions"],1)
+        self.assertEqual(r["runs"][0]["repetition"],"mcp-twin-1")
+
+    def test_rejects_wrong_repetition_count(self):
+        with self.assertRaises(ValueError):
+            qualify(self.root,MCP,SB11,repetitions=1)
+        with self.assertRaises(ValueError):
+            qualify(self.root,MCP,SB11,repetitions=2)
 
     def test_rejects_reused_receipt_and_dirty_and_wrong_commit(self):
         p=self.root/"mcp-twin-2"/"result.json"
@@ -64,3 +80,7 @@ class AggregateTests(unittest.TestCase):
     def test_rejects_missing_repetition(self):
         (self.root/"mcp-twin-3").rename(self.root/"unrelated")
         with self.assertRaises(ValueError):qualify(self.root,MCP,SB11)
+
+
+if __name__=="__main__":
+    unittest.main()
