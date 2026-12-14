@@ -6,7 +6,6 @@ modifies either caller's working tree. Execute with Python 3.11+ on Linux.
 from __future__ import annotations
 
 import argparse
-import fcntl
 import hashlib
 from contextlib import contextmanager, ExitStack
 import os
@@ -42,6 +41,12 @@ def detached_snapshot(repo: Path, revision: str, target: Path):
 @contextmanager
 def exact_candidate_lock(mcp_ref: str, sb11_ref: str):
     """Allow only one local qualification for an exact pair of source commits."""
+    # Keep module import and the cross-platform contract suite working on Windows.
+    # The full local browser gate itself is Linux-only (checked by qualify_local).
+    try:
+        import fcntl
+    except ImportError as exc:
+        raise RuntimeError("The local MCP qualification lock requires Linux flock") from exc
     if not (re.fullmatch(r"[0-9a-f]{40}", mcp_ref)
             and re.fullmatch(r"[0-9a-f]{40}", sb11_ref)):
         raise ValueError("Exact commit IDs are required for the qualification lock")
