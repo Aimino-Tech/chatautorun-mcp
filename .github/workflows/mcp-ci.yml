@@ -2,6 +2,7 @@ name: MCP contract and Digital Twin qualification
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
