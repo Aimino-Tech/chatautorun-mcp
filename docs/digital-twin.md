@@ -16,6 +16,19 @@ The MCP Digital Twin is an executable integration gate, not a mock-only unit-tes
 
 Every repetition gets unique logs and a unique run ID. A failure is preserved and never overwritten by a retry. The runner refuses dirty source checkouts unless `--allow-dirty` is explicitly supplied for development. The three-run aggregator verifies exact commits, clean source identities, build digests, tool coverage, unique run IDs and the contents of every log; a green summary cannot be manufactured from missing markers or copied receipts.
 
+## Fast MCP-owned transport twin (no private checkout)
+
+`python -m unittest mcp_contract.test_stdio_native_twin -v` launches the actual
+MCP SDK stdio server and authenticated native host as isolated processes. Only
+the browser peer is synthetic. The test discovers the full MCP tool catalog,
+rejects an otherwise valid request carrying an identity override for every
+advertised tool, verifies that no invalid call reaches the native peer, then
+checks a successful round trip. A second test submits concurrent requests
+through one MCP session and rejects a deliberately misbound conversation reply
+without corrupting the other response. This is included in normal unittest
+discovery on Linux and Windows; no private SB11 token or Chromium is needed.
+It is not a substitute for the actual companion browser qualification.
+
 ## Run locally
 
 Use Linux with Python 3.12, Git, OpenSSL and Playwright Chromium installed. Check out both private repositories and install the MCP candidate from its own checkout:
