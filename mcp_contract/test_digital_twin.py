@@ -167,3 +167,28 @@ class PersistentComposerEvidenceVerificationTest(unittest.TestCase):
                       "FAIL PERSISTENT_COMPOSER_TWIN_PASS"):
             with self.subTest(value=value), self.assertRaises(RuntimeError):
                 verify_persistent_composer_output(value)
+
+
+class CheckoutIsolationTest(unittest.TestCase):
+    def test_sibling_candidates_allowed_nested_and_identical_rejected(self):
+        from mcp_contract.digital_twin import validate_checkout_roots
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            mcp, sb11 = root / "mcp", root / "sb11"
+            mcp.mkdir(); sb11.mkdir()
+            validate_checkout_roots(mcp, sb11)
+            for left, right in ((mcp, mcp), (mcp, mcp / "sb11"),
+                                (sb11 / "mcp", sb11)):
+                with self.subTest(left=left, right=right):
+                    with self.assertRaisesRegex(ValueError, "non-nested"):
+                        validate_checkout_roots(left, right)
+
+    def test_cli_rejects_nested_checkout_before_package_or_browser_setup(self):
+        import subprocess, sys
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            result = subprocess.run([sys.executable, "-m", "mcp_contract.digital_twin",
+                                     "--mcp-root", str(root), "--sb11-root", str(root / "sb11")],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("non-nested", result.stderr)

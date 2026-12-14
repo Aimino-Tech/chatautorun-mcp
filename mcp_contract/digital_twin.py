@@ -109,6 +109,14 @@ def verify_persistent_composer_output(output):
     return len(re.findall(r"^PASS ", output, re.M)) or 1
 
 
+def validate_checkout_roots(mcp_root, sb11_root):
+    """Keep the two independently versioned candidates out of each other."""
+    mcp_root, sb11_root = mcp_root.resolve(), sb11_root.resolve()
+    if (mcp_root == sb11_root or mcp_root in sb11_root.parents
+            or sb11_root in mcp_root.parents):
+        raise ValueError("MCP and SB11 source checkouts must be separate, non-nested directories")
+
+
 def source_identity(root):
     # The Git revision alone is insufficient for a dirty development checkout.
     # Record the exact source changes, excluding only generated output paths.
@@ -147,6 +155,10 @@ def main(argv=None):
                         help="Fresh evidence directory (default: unique run directory)")
     args = parser.parse_args(argv)
     sb11, mcp_root = args.sb11_root.resolve(), args.mcp_root.resolve()
+    try:
+        validate_checkout_roots(mcp_root, sb11)
+    except ValueError as exc:
+        parser.error(str(exc))
     from datetime import datetime, timezone
     evidence = (args.evidence_dir or Path("artifacts/mcp-twin") /
                 datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")).resolve()

@@ -46,9 +46,13 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: mcp
     steps:
       - uses: actions/checkout@v4
         with:
+          path: mcp
           persist-credentials: false
 
       - name: Require read-only SB11 repository token
@@ -79,20 +83,22 @@ jobs:
           python -m pip install '.[qa]'
           python -m playwright install --with-deps chromium
 
-      - name: Run three independent real-companion Digital Twin qualifications
+      - name: Run real-companion Digital Twin qualification (three on nightly schedule)
         run: |
           root="artifacts/digital-twin/${{ github.run_id }}-${{ github.run_attempt }}"
           mkdir -p "$root"
-          for n in 1 2 3; do
-            chatautorun-twin --sb11-root sb11 --mcp-root . --repeat 1 --evidence-dir "$root/mcp-twin-$n"
+          repetitions=1
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then repetitions=3; fi
+          for n in $(seq 1 "$repetitions"); do
+            chatautorun-twin --sb11-root ../sb11 --mcp-root . --repeat 1 --evidence-dir "$root/mcp-twin-$n"
           done
-          python -m mcp_contract.qa_aggregate --root "$root" --mcp-ref "$(git rev-parse HEAD)" --sb11-ref "$(git -C sb11 rev-parse HEAD)" --repetitions 3 --output "$root/qualification.json"
+          python -m mcp_contract.qa_aggregate --root "$root" --mcp-ref "$(git rev-parse HEAD)" --sb11-ref "$(git -C ../sb11 rev-parse HEAD)" --repetitions "$repetitions" --output "$root/qualification.json"
 
       - name: Preserve Digital Twin evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mcp-digital-twin-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifacts/digital-twin/
+          path: mcp/artifacts/digital-twin/
           if-no-files-found: warn
           retention-days: 30
