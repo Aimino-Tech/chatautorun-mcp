@@ -60,6 +60,8 @@ def verify_probe_output(output, version):
     exported = coverage("MCP_EXPORT_TOOL_COVERAGE", EXPORT_TOOLS)
     if output.splitlines().count("MCP_NATIVE_FAULT_CASES_PASS") != 1:
         raise RuntimeError("Missing or duplicate fault-case completion marker")
+    if output.splitlines().count("MCP_ULTIMATE_MULTI_CHAT_ALL_PASS") != 1:
+        raise RuntimeError("Missing or duplicate multi-chat completion marker")
     if output.splitlines().count(f"MCP_NATIVE_BROWSER_ALL_PASS {version}") != 1:
         raise RuntimeError("No exact-version terminal PASS")
     return dict(tools=live, export_tools=exported,
@@ -72,6 +74,28 @@ def verify_recovery_output(output, version):
     return len(re.findall(r"^PASS ", output, re.M))
 
 
+def verify_capacity_output(output, version):
+    marker = f"MCP_BROWSER_CAPACITY_ALL_PASS {version}"
+    if output.splitlines().count(marker) != 1:
+        raise RuntimeError("Missing or duplicate exact-version browser capacity PASS")
+    return len(re.findall(r"^PASS ", output, re.M))
+
+
+def source_identity(root):
+    # The Git revision alone is insufficient for a dirty development checkout.
+    # Record the exact source changes, excluding only generated output paths.
+    args = ["git", "-C", str(root)]
+    paths = [".", ":(exclude)dist", ":(exclude)artifacts"]
+    status = subprocess.check_output(args + ["status", "--porcelain", "--untracked-files=all", "--", *paths], text=True)
+    diff = subprocess.check_output(args + ["diff", "--binary", "HEAD", "--", *paths])
+    names = subprocess.check_output(args + ["ls-files", "--others", "--exclude-standard", "-z", "--", *paths]).split(b"\0")
+    digest = hashlib.sha256(diff)
+    for name in sorted(n for n in names if n):
+        file = root / os.fsdecode(name)
+        digest.update(name + b"\0" + hashlib.sha256(file.read_bytes()).digest())
+    return {"revision": git_head(root), "dirty": bool(status), "changes_sha256": digest.hexdigest()}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sb11-root", required=True, type=Path,
@@ -79,6 +103,7 @@ def main(argv=None):
     parser.add_argument("--mcp-root", type=Path, default=Path.cwd(),
                         help="Source checkout of the installed MCP candidate")
     parser.add_argument("--repeat", type=int, default=3)
+    parser.add_argument("--allow-dirty", action="store_true", help="Development only; record exact uncommitted source identity")
     parser.add_argument("--evidence-dir", type=Path, default=None,
                         help="Fresh evidence directory (default: unique run directory)")
     args = parser.parse_args(argv)
@@ -90,6 +115,7 @@ def main(argv=None):
         parser.error("--repeat must be 1..20")
     required = (sb11 / "tests/mcp_native_browser_probe.py",
                 sb11 / "tests/mcp_browser_recovery_e2e.py",
+                sb11 / "tests/mcp_browser_capacity_e2e.py",
                 sb11 / "tests/fixtures/chatgpt-queue.html",
                 sb11 / "tools/build_store.py",
                 mcp_root / "mcp_contract/local/server.py")
@@ -97,6 +123,9 @@ def main(argv=None):
         parser.error("Both actual source checkouts and the canonical twin are required")
     if sys.platform != "linux":
         parser.error("The native Chromium twin currently supports Linux")
+    sources = {"mcp": source_identity(mcp_root), "sb11": source_identity(sb11)}
+    if not args.allow_dirty and any(x["dirty"] for x in sources.values()):
+        parser.error("Dirty source checkout; commit changes or explicitly use --allow-dirty for development")
     from playwright.sync_api import sync_playwright
     evidence.mkdir(parents=True, exist_ok=True)
     print("EVIDENCE", evidence, flush=True)
@@ -110,7 +139,7 @@ def main(argv=None):
         "mcp_sdk": importlib.metadata.version("mcp"),
         "playwright": importlib.metadata.version("playwright"),
         "expected_tools": sorted(TOOLS_LOCAL), "expected_export_tools": sorted(EXPORT_TOOLS),
-        "requested_runs": args.repeat,
+        "requested_runs": args.repeat, "sources": sources, "development_only": any(x["dirty"] for x in sources.values()),
         "runs": [],
     }
 
@@ -157,7 +186,13 @@ def main(argv=None):
                 receipt.update(**verify_probe_output(output, version))
                 recovery = run_step([sys.executable, "tests/mcp_browser_recovery_e2e.py"],
                                     sb11, evidence / f"recovery-{n}.log", env=env)
-                receipt.update(status="PASS", recovery_checks=verify_recovery_output(recovery, version))
+                receipt.update(recovery_checks=verify_recovery_output(recovery, version))
+                capacity = run_step([sys.executable, "tests/mcp_browser_capacity_e2e.py"],
+                                    sb11, evidence / f"capacity-{n}.log", env=env)
+                receipt.update(capacity_checks=verify_capacity_output(capacity, version))
+                if {"mcp": source_identity(mcp_root), "sb11": source_identity(sb11)} != sources:
+                    raise RuntimeError("Source changed during qualification")
+                receipt["status"] = "PASS"
             except Exception:
                 receipt["status"] = "FAIL"
                 raise

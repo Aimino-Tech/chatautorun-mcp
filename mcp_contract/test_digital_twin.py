@@ -29,6 +29,7 @@ class EvidenceVerificationTest(unittest.TestCase):
             "MCP_TOOL_COVERAGE "+json.dumps(sorted(TOOLS_LOCAL)),
             "MCP_EXPORT_TOOL_COVERAGE "+json.dumps(sorted(NAMES)),
             "MCP_NATIVE_FAULT_CASES_PASS",
+            "MCP_ULTIMATE_MULTI_CHAT_ALL_PASS",
             "MCP_NATIVE_BROWSER_ALL_PASS 2.0.32",
         ]
 
@@ -62,3 +63,34 @@ class EvidenceVerificationTest(unittest.TestCase):
                       "MCP_BROWSER_RECOVERY_ALL_PASS 2.0.33\nMCP_BROWSER_RECOVERY_ALL_PASS 2.0.33"):
             with self.subTest(value=value), self.assertRaises(RuntimeError):
                 verify_recovery_output(value, "2.0.33")
+
+    def test_capacity_marker_mandatory(self):
+        from mcp_contract.digital_twin import verify_capacity_output
+        self.assertEqual(verify_capacity_output("PASS capacity\nMCP_BROWSER_CAPACITY_ALL_PASS 2.0.33", "2.0.33"), 1)
+        for value in ("PASS capacity", "MCP_BROWSER_CAPACITY_ALL_PASS 2.0.32",
+                      "MCP_BROWSER_CAPACITY_ALL_PASS 2.0.33\nMCP_BROWSER_CAPACITY_ALL_PASS 2.0.33"):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                verify_capacity_output(value, "2.0.33")
+
+    def test_source_identity_changes_when_code_changes_but_not_build_outputs(self):
+        import subprocess
+        from mcp_contract.digital_twin import source_identity
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            def git(*args):
+                subprocess.run(["git","-C",d,*args],check=True,capture_output=True)
+            git("init")
+            (root/"code.py").write_text("x=1")
+            git("add","code.py")
+            git("-c","user.email=qa@example.invalid","-c","user.name=QA","commit","-m","fixture")
+            initial=source_identity(root)
+            self.assertFalse(initial["dirty"])
+            (root/"dist").mkdir()
+            (root/"dist"/"build.zip").write_bytes(b"synthetic build")
+            self.assertEqual(initial,source_identity(root))
+            (root/"code.py").write_text("x=2")
+            modified=source_identity(root)
+            self.assertTrue(modified["dirty"])
+            self.assertNotEqual(initial["changes_sha256"],modified["changes_sha256"])
+            (root/"new_test.py").write_text("assert True")
+            self.assertNotEqual(modified["changes_sha256"],source_identity(root)["changes_sha256"])
