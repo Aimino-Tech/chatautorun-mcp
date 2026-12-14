@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 from contextlib import contextmanager, ExitStack
 import os
 from pathlib import Path
@@ -114,9 +115,20 @@ def qualify_local(mcp_repo, sb11_repo, mcp_ref, sb11_ref, evidence, repetitions=
             logged([python, "-m", "mcp_contract.qa_aggregate", "--root", str(evidence),
                     "--mcp-ref", mcp_ref, "--sb11-ref", sb11_ref, "--repetitions", str(repetitions),
                     "--output", str(evidence / "qualification.json")], mcp, evidence / "aggregate.log")
-    if not (evidence / "qualification.json").is_file():
-        raise RuntimeError("Aggregator did not produce qualification.json")
-    print("MCP_LOCAL_GATE_PASS", evidence / "qualification.json", flush=True)
+    qualification_path = evidence / "qualification.json"
+    try:
+        qualification = json.loads(qualification_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError("Aggregator did not produce valid qualification.json") from exc
+    expected = {
+        "status": "PASS",
+        "mcp_revision": mcp_ref,
+        "sb11_revision": sb11_ref,
+        "requested_repetitions": repetitions,
+    }
+    if any(qualification.get(key) != value for key, value in expected.items()):
+        raise RuntimeError("Aggregator qualification does not PASS the exact requested commit pair and repetitions")
+    print("MCP_LOCAL_GATE_PASS", qualification_path, flush=True)
 
 
 def main(argv=None):
