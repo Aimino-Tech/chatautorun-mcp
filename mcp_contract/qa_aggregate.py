@@ -1,4 +1,4 @@
-"""Verify three independent, clean, exact-candidate Digital Twin receipts."""
+"""Verify clean, exact-candidate Digital Twin receipts for the requested run count."""
 import argparse
 import hashlib
 import json
@@ -15,10 +15,13 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def qualify(root, mcp, sb11):
+def qualify(root, mcp, sb11, repetitions=3):
     require(all(re.fullmatch(r"[a-f0-9]{40}", x) for x in (mcp, sb11)), "Exact commit IDs required")
+    require(type(repetitions) is int and repetitions in (1, 3), "Repetitions must be 1 or 3")
     dirs = sorted(root.glob("mcp-twin-*"))
-    require([d.name for d in dirs] == [f"mcp-twin-{n}" for n in (1, 2, 3)], "Exactly three named repetitions required")
+    expected_dirs = [f"mcp-twin-{n}" for n in range(1, repetitions + 1)]
+    require([d.name for d in dirs] == expected_dirs,
+            f"Exactly {repetitions} named qualification receipt(s) required")
     seen=set()
     common=None
     summary=[]
@@ -58,6 +61,7 @@ def qualify(root, mcp, sb11):
         require(all(type(checks[k]) is int and checks[k]>0 for k in ("checks","recovery_checks","capacity_checks","streaming_checks")),f"{d.name}: empty checks")
         summary.append({"repetition":d.name,"run_id":run_id,"contract_tests":int(counts[0]),**checks})
     return {"status":"PASS","mcp_revision":mcp,"sb11_revision":sb11,
+            "requested_repetitions":repetitions,
             "package_sha256":common[-1],"sb11_version":common[-2],"runs":summary}
 
 
@@ -66,13 +70,14 @@ def main():
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--mcp-ref",required=True)
     p.add_argument("--sb11-ref",required=True)
+    p.add_argument("--repetitions",type=int,choices=(1,3),default=3)
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    result=qualify(a.root,a.mcp_ref,a.sb11_ref)
+    result=qualify(a.root,a.mcp_ref,a.sb11_ref,a.repetitions)
     with a.output.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2)
         f.write("\n")
-    print("MCP_TRIPLE_QUALIFICATION_ALL_PASS",result["sb11_version"],flush=True)
+    print("MCP_QUALIFICATION_ALL_PASS",result["sb11_version"],result["requested_repetitions"],flush=True)
 
 
 if __name__=="__main__":
