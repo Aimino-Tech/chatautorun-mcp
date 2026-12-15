@@ -20,7 +20,7 @@ PROVIDER_STATES = frozenset(("pending", "not_available", "denied", "ambiguous"))
 MAX_PROMPT_CHARS = 20_000
 MAX_ANSWER_BYTES = 256_000
 MAX_ANSWER_CHARS = 100_000
-ID_PATTERN = re.compile(r"[a-zA-Z0-9_.:@|+-]{1,220}", re.ASCII)
+ID_PATTERN = re.compile(r"[a-zA-Z0-9_.:@|+~-]{1,220}", re.ASCII)
 DIGEST_PATTERN = re.compile(r"[0-9a-f]{64}", re.ASCII)
 
 @dataclass(frozen=True, slots=True)
