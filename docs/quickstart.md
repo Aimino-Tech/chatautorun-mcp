@@ -34,7 +34,7 @@ Windows (PowerShell):
 .\.venv\Scripts\chatautorun-install.exe
 ```
 
-The current source installer registers the native host and prints generic MCP configuration with absolute paths. The older v0.2.0 preview uses sb11-install, sb11-mcp and sb11-check and its installer uses a legacy output format; use the explicit client examples below if installing that release. [Release assets and checksums](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) are available.
+The current source installer registers the native host and prints generic MCP configuration with absolute paths. By default it pins the unpacked development extension ID. If you are deliberately using the Chrome Web Store build or another approved Aimino build, run `chatautorun-install --allow-aimino-builds` instead; this allowlists only the three pinned Aimino extension IDs, not arbitrary extensions. The matching Store companion is not publicly released or live-certified yet, so use the unpacked development companion for current testing. The older v0.2.0 preview uses sb11-install, sb11-mcp and sb11-check and its installer uses a legacy output format; use the explicit client examples below if installing that release. [Release assets and checksums](https://github.com/Aimino-Tech/chatautorun-mcp/releases/tag/v0.2.0-preview) are available.
 
 ## 2. Connect your MCP client
 
