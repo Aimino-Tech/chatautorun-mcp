@@ -27,6 +27,16 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValidationError):
             validate({"conversation_id":"chat-a","prompt":"text","request_id":"r","actor":"other"},tools[2].inputSchema)
 
+    async def test_dots_conversation_id_is_allowed_by_real_mcp_schemas(self):
+        conversation_id="dots|user~thread"
+        submit=next(t for t in self.gateway.extend_catalog([]) if t.name=="submit_prompt")
+        validate({"conversation_id":conversation_id,"prompt":"synthetic","request_id":"dots-001"},submit.inputSchema)
+        from mcp_contract.local.suite import catalog
+        pause=next(t for t in catalog() if t.name=="pause_queue")
+        validate({"conversation_id":conversation_id},pause.inputSchema)
+        chats=next(t for t in catalog() if t.name=="list_chats")
+        self.assertIn("Dots, Muse and Gemini Agent",chats.description)
+
     async def test_operator_denial_before_any_port_call(self):
         def denied():raise PermissionError("SECRET bearer token")
         self.gateway=GatewayDomain(self.adapter,denied)
