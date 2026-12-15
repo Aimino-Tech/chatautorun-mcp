@@ -1,5 +1,9 @@
 # Usage and tool reference
 
+## Supported conversation targets
+
+The matching development companion supports **ChatGPT, Dots, Muse and Gemini Agent** as conversation targets. Claude, Cursor, Codex, Gemini CLI and other compatible applications are MCP clients that can call the same tools; they are not browser targets. Use `list_chats` to discover the available provider and exact `conversation_id`, then pass that ID to every operation.
+
 | Tool | Purpose |
 | --- | --- |
 | `get_status` | Check the connected conversation and capture capability |
