@@ -3,7 +3,8 @@
 <p align="center">
   Let your AI agent talk to supported browser conversations, wait for replies and act on feedback.<br>
   <strong>Batch image generation and multi-step workflows from your agent.</strong><br>
-  Use your existing ChatGPT plan. No copy-paste. No extra OpenAI API key.
+  Use your existing ChatGPT plan. No copy-paste. No extra OpenAI API key.<br>
+  The matching development companion targets ChatGPT, Dots, Muse and Gemini Agent; MCP clients include Claude, Cursor, Codex and Gemini CLI.
 </p>
 
 <p align="center">
