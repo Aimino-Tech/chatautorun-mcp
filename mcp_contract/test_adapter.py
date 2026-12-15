@@ -90,6 +90,15 @@ class Contract(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("SECRET",json.dumps(r))
     async def test_submit_exactly_one(self):
         j=await self.job();self.assertEqual(j,"queue-1");self.assertEqual(len(self.q.jobs),1)
+
+    async def test_dots_conversation_id_with_tilde_is_valid_and_submittable(self):
+        dots=Binding("session-1","tab-dots","dots|user~thread","doc-dots")
+        self.b.tabs=[dots];self.b.choice=dots
+        status=await self.call("get_status")
+        self.assertEqual(status["conversation_id"],dots.conversation_id)
+        result=await self.submit(conversation_id=dots.conversation_id,request_id="dots-001")
+        self.assertEqual(result["status"],"queued")
+        self.assertEqual(result["job_id"],"queue-1")
     async def test_same_request(self):
         a,b=await asyncio.gather(self.submit(),self.submit())
         self.assertEqual(a["job_id"],b["job_id"]);self.assertEqual(len(self.q.jobs),1)
