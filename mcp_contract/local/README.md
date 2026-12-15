@@ -4,7 +4,7 @@ ChatAutoRun MCP delegates prompts, tracks completion and retrieves the correspon
 
 ## Requirements
 
-Chrome 120+, Python 3.11+ (3.12 recommended), a local stdio MCP client, your own signed-in ChatGPT Web access and an active computer. Download the matching extension from the publisher's qualified release, verify its SHA-256 checksum, extract to a permanent directory and load unpacked in chrome://extensions with Developer mode enabled. Disable conflicting copies. Check its ID; the standard unpacked ID is dddpdehleflcpcdmecdoamdmkmgbkmhc.
+Chrome 120+, Python 3.11+ (3.12 recommended), a local stdio MCP client, an active computer and signed-in access to the provider you want to control. The matching development companion supports ChatGPT, Dots, Muse and Gemini Agent. Download the matching extension from the publisher's qualified release, verify its SHA-256 checksum, extract to a permanent directory and load unpacked in chrome://extensions with Developer mode enabled. Disable conflicting copies. Check its ID; the standard unpacked ID is dddpdehleflcpcdmecdoamdmkmgbkmhc.
 
 ## Windows (PowerShell)
 
@@ -24,9 +24,9 @@ python3 -m venv .venv
 
 Run from the repository root. The installer registers the current-user native host and prints absolute executable paths and generic mcpServers configuration on current main. Merge the entry into your local MCP client configuration; preserve other settings. No administrator rights required. See [client-specific examples](../../docs/clients.md). For older preview releases, adapt the printed command array manually.
 
-Open the companion popup and select **Allow all chats** once for the current Chrome profile. Use `list_chats` to discover open saved ChatGPT conversations and pass the exact `conversation_id` for each job. Restart your MCP client and list its MCP tools.
+Open the companion popup and select **Allow all chats** once for the current Chrome profile. Use `list_chats` to discover open, authorized conversations across ChatGPT, Dots, Muse and Gemini Agent. Pass the exact returned `conversation_id` for every job; do not infer IDs from tab titles. Restart your MCP client and list its MCP tools.
 
-Try: **Use SB11 to send "Reply with MCP WORKS only" to the connected ChatGPT conversation and return its answer.** Your MCP client should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
+Try: **Use SB11 to send "Reply with MCP WORKS only" to the selected conversation and return its answer.** Your MCP client should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
 
 Use chatautorun-check status (from the virtual environment) to confirm gateway_connected=true, the selected conversation_id and can_submit=true. Expect `response_capture_available=true` and `can_read_responses=true` with the matching companion. `provider_connected=false` is normal because the answer comes from visible DOM capture, not a provider API.
 
