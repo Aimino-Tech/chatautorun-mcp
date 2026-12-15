@@ -2,7 +2,7 @@
 
 ## 1. Install the local MCP server
 
-Requirements: Python 3.11+ (3.12 recommended), Chrome 120+, an active computer and your own ChatGPT access.
+Requirements: Python 3.11+ (3.12 recommended), Chrome 120+, an active computer, and signed-in access to the browser provider you want to control. The matching development companion supports ChatGPT, Dots, Muse and Gemini Agent.
 
 The canonical Python distribution for new releases is `chatautorun-mcp`. The old `sb11-local-mcp` PyPI project has been retired and removed. Use a fresh persistent virtual environment for the canonical distribution. The matching MCP-enabled browser companion is a separate prerequisite.
 
@@ -53,9 +53,9 @@ For clients using standard mcpServers JSON, merge the printed entry into your ex
 
 On Windows use the absolute path to chatautorun-mcp.exe in the virtual environment. Preserve the generated runtime/actor arguments if you use a custom binding. See [Claude, Cursor, Codex, VS Code, Gemini CLI and other clients](clients.md).
 
-## 3. Connect ChatGPT Web (requires compatible companion)
+## 3. Connect a supported browser conversation (requires compatible companion)
 
-Once a matching, qualified MCP-enabled Chrome companion is available, install it, open a saved ChatGPT conversation and explicitly approve control. Use get_status to verify the selected conversation and response-capture availability.
+Once a matching, qualified MCP-enabled Chrome companion is available, install it and explicitly approve control. Open ChatGPT, Dots, Muse or Gemini Agent, then call `list_chats` to discover the exact open conversation and its provider-specific `conversation_id`. Use `get_status` with that ID to verify the binding and response-capture availability.
 
 The current publicly listed browser-only extension is not a verified MCP companion. Do not treat successful server installation as proof of browser connectivity.
 
