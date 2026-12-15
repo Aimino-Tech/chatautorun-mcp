@@ -1,7 +1,7 @@
 <h1 align="center">ChatAutoRun MCP</h1>
 
 <p align="center">
-  Let your AI agent talk to ChatGPT Web, wait for replies and act on feedback.<br>
+  Let your AI agent talk to supported browser conversations, wait for replies and act on feedback.<br>
   <strong>Batch image generation and multi-step workflows from your agent.</strong><br>
   Use your existing ChatGPT plan. No copy-paste. No extra OpenAI API key.
 </p>
