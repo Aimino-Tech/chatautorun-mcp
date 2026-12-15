@@ -10,7 +10,7 @@ from mcp_contract.adapter import Adapter, TOOLS, ident, failure, MAX_PROMPT_CHAR
 
 def _id():
     return {"type": "string", "minLength": 1, "maxLength": 220,
-            "pattern": "^[a-zA-Z0-9_.:@|+-]+$"}
+            "pattern": "^[a-zA-Z0-9_.:@|+~-]+$"}
 
 def _schema(fields):
     return {"type": "object", "properties": fields,
