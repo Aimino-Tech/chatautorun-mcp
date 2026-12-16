@@ -31,7 +31,7 @@ def main():
             elapsed=time.monotonic()-start
             assert p.returncode==0,(p.returncode,out,err)
             data=json.loads(out)
-            assert data=={"ok":True,"conversation_id":"chat-a","request_id":"wait-regression","job_id":"job-1","status":"queued","answer_available":False,"response_status":"pending","timed_out":True},data
+            assert data=={"ok":True,"conversation_id":"chat-a","request_id":"wait-regression","job_id":"job-1","status":"queued","answer_available":False,"response_status":"pending","timed_out":True,"provider":"chatgpt"},data
             assert elapsed>=31 and ops.count("lookup")==1 and ops.count("get")>=20,(elapsed,ops)
             print("PASS actual 31-second CLI wait",round(elapsed,2),"seconds",len(ops),"native RPCs, no enqueue/retry/cancel",flush=True)
             print("MCP_CLI_LONG_WAIT_ALL_PASS",flush=True)
