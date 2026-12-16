@@ -15,6 +15,7 @@ import venv
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp_contract.local.identity import AIMINO_BUILD_IDS, origin_for
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "de.aimino.sb11_queue"
@@ -101,6 +102,25 @@ def main():
         assert Path(manifest["path"]).resolve() == native.resolve(), manifest
         assert manifest["allowed_origins"] == [ORIGIN], manifest
         assert (native_config / (HOST + ".json")).is_file()
+
+        # The opt-in multi-build path remains an exact four-origin allowlist,
+        # never a wildcard or an implicit expansion of the default install.
+        home_multi = root / "home-multi"
+        home_multi.mkdir()
+        multi_env = dict(env)
+        multi_env.update({"HOME": str(home_multi), "USERPROFILE": str(home_multi),
+                          "XDG_CONFIG_HOME": str(home_multi / ".config")})
+        multi_runtime = home_multi / ".local/share/sb11-mcp-portable"
+        multi_config = home_multi / ".config/google-chrome/NativeMessagingHosts"
+        multi_install = run([str(install_cli), "--config", str(multi_config), "--allow-aimino-builds"], multi_env, timeout=30)
+        multi_client = json.loads(multi_install.stdout)["mcpServers"]["chatautorun"]
+        multi_manifest = json.loads((multi_runtime / (HOST + ".json")).read_text(encoding="utf-8"))
+        expected_origins = [origin_for(extension_id) for extension_id in AIMINO_BUILD_IDS]
+        assert len(AIMINO_BUILD_IDS) == 4, AIMINO_BUILD_IDS
+        assert multi_manifest["allowed_origins"] == expected_origins, multi_manifest
+        assert ORIGIN in expected_origins and "*" not in multi_manifest["allowed_origins"]
+        assert Path(multi_client["command"]).resolve() == server.resolve()
+        print("CLEAN_INSTALL_MULTI_ORIGIN_ALLOWLIST_PASS", flush=True)
 
         host = subprocess.Popen(
             [str(native), "--runtime", str(runtime), ORIGIN],

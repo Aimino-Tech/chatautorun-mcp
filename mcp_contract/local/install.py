@@ -160,7 +160,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--extension-id",help="Defaults to the stable ID pinned in the SB11 MCP dev.9 extension manifest.")
     p.add_argument("--allow-custom-extension-id",action="store_true",help="Allow an intentionally different extension ID for a custom build.")
-    p.add_argument("--allow-aimino-builds",action="store_true",help="Explicitly allow the three known Aimino build IDs; one active owner-approved session only.")
+    p.add_argument("--allow-aimino-builds",action="store_true",help="Explicitly allow the four known Aimino build IDs; one active owner-approved session only.")
     p.add_argument("--actor",default="local-owner")
     p.add_argument("--replace",action="store_true")
     p.add_argument("--client",choices=("generic","vscode","opencode","legacy"),default="generic",help="configuration format (default: standard mcpServers JSON)")
