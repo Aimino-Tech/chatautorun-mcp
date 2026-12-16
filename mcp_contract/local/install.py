@@ -1,5 +1,5 @@
 """Install Chrome native host for current user; print local MCP client configuration."""
-import argparse,json,re,secrets,sys,stat
+import argparse,json,re,secrets,sys,stat,os,shutil,sysconfig
 from pathlib import Path
 from .portable import default_runtime,init_runtime,config,write_private,host_lock,read_private
 from mcp_contract.adapter import ident
@@ -7,6 +7,56 @@ from .identity import resolve_extension_id, origin_for, configured_origins, AIMI
 
 HOST="de.aimino.sb11_queue"
 REG=chr(92).join(("Software","Google","Chrome","NativeMessagingHosts",HOST))
+
+def _script_directories():
+    """Return likely console-script directories, preferring the active installer."""
+    directories=[]
+    argv0=Path(sys.argv[0]) if sys.argv else None
+    if argv0 and argv0.name.lower() in {
+        "sb11-install","sb11-install.exe","chatautorun-install","chatautorun-install.exe"
+    }:
+        directories.append(argv0.resolve().parent)
+    schemes=[]
+    try:schemes.append(sysconfig.get_default_scheme())
+    except (AttributeError,KeyError,ValueError):pass
+    try:schemes.append(sysconfig.get_preferred_scheme("user"))
+    except (AttributeError,KeyError,ValueError):pass
+    for scheme in dict.fromkeys(schemes):
+        try:value=sysconfig.get_path("scripts",scheme=scheme)
+        except (TypeError,KeyError,ValueError):value=None
+        if value:directories.append(Path(value).expanduser())
+    try:directories.append(Path(sys.executable).resolve().parent)
+    except (OSError,RuntimeError):pass
+    result=[];seen=set()
+    for directory in directories:
+        try:key=str(directory.resolve())
+        except (OSError,RuntimeError):key=str(directory)
+        if key not in seen:
+            seen.add(key);result.append(directory)
+    return result
+
+def _is_executable(path):
+    return path.is_file() and (sys.platform=="win32" or os.access(path,os.X_OK))
+
+def resolve_console_script(name):
+    """Resolve a sibling installed entry point, including pip --user and Windows."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*",name):
+        raise ValueError("invalid console script name")
+    suffixes=(".exe","") if sys.platform=="win32" else ("",)
+    for directory in _script_directories():
+        for suffix in suffixes:
+            candidate=directory/(name+suffix)
+            if _is_executable(candidate):
+                return candidate.resolve()
+    located=shutil.which(name)
+    if located:
+        candidate=Path(located)
+        if _is_executable(candidate):
+            return candidate.resolve()
+    raise FileNotFoundError(
+        f"Could not find installed '{name}' entry point. Reinstall chatautorun-mcp "
+        "in the same Python environment with: python -m pip install --upgrade chatautorun-mcp"
+    )
 
 def registration_preflight(manifest,config_dir,replace,data=None):
     """Check all known registration conflicts before changing the runtime."""
@@ -61,15 +111,18 @@ def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",r
     runtime=runtime or default_runtime()
     if not ident(actor):raise ValueError("invalid actor")
     client_config(["validation"], "opencode" if opencode_v1 else client)
+    if launcher is None:
+        if runtime!=default_runtime():raise ValueError("custom runtime requires explicit test launcher")
+        launcher=resolve_console_script("sb11-native")
+    else:
+        launcher=Path(launcher)
+        if not launcher.is_absolute() or not _is_executable(launcher):
+            raise FileNotFoundError("native host launcher must be an absolute executable file")
+        launcher=launcher.resolve()
+    server_executable=resolve_console_script("chatautorun-mcp")
     init_runtime(runtime)
     origin=origin_for(extension_id)
     origins=[origin_for(i) for i in AIMINO_BUILD_IDS] if allow_aimino_builds else [origin]
-    # Chrome runs the installed console executable directly. Custom Linux
-    # QA runtime uses a disposable launcher; Windows uses default runtime.
-    if launcher is None:
-        if runtime!=default_runtime():raise ValueError("custom runtime requires explicit test launcher")
-        launcher=Path(sys.executable).parent/("sb11-native.exe" if sys.platform=="win32" else "sb11-native")
-    if not launcher.is_file():raise FileNotFoundError("Install package with pip first")
     with host_lock(runtime):
         cf=runtime/"config.json"
         if cf.exists() or cf.is_symlink():
@@ -100,7 +153,7 @@ def install(extension_id=None,runtime=None,config_dir=None,actor="local-owner",r
                 if previous[path] is None:path.unlink(missing_ok=True)
                 else:write_private(path,previous[path])
             raise
-    command=[str(Path(sys.executable).parent/("chatautorun-mcp.exe" if sys.platform=="win32" else "chatautorun-mcp")),"--runtime",str(runtime),"--actor",actor]
+    command=[str(server_executable),"--runtime",str(runtime),"--actor",actor]
     print(json.dumps(client_config(command, "opencode" if opencode_v1 else client),indent=2))
 
 def main():
