@@ -20,6 +20,24 @@ class DigitalTwinRunnerTest(unittest.TestCase):
             self.assertEqual(exc.exception.code, 2)
 
 
+class BrowserStepTimeoutTests(unittest.TestCase):
+    def test_every_real_browser_phase_has_one_explicit_bounded_timeout(self):
+        from mcp_contract.digital_twin import BROWSER_STEP_TIMEOUTS, browser_step_timeout
+        expected = {
+            "tests/mcp_native_browser_probe.py",
+            "tests/mcp_browser_recovery_e2e.py",
+            "tests/mcp_browser_capacity_e2e.py",
+            "tests/mcp_browser_streaming_e2e.py",
+            "tests/browser_capture_clone_e2e.py",
+            "tests/browser_persistent_composer_e2e.py",
+        }
+        self.assertEqual(set(BROWSER_STEP_TIMEOUTS), expected)
+        self.assertEqual(browser_step_timeout("tests/mcp_browser_recovery_e2e.py"), 180)
+        self.assertTrue(all(0 < value <= 480 for value in BROWSER_STEP_TIMEOUTS.values()))
+        with self.assertRaisesRegex(ValueError, "No explicit Digital Twin timeout"):
+            browser_step_timeout("tests/unknown_browser_phase.py")
+
+
 class EvidenceVerificationTest(unittest.TestCase):
     def fixture(self):
         import json
@@ -147,3 +165,48 @@ class EvidenceVerificationTest(unittest.TestCase):
             r=subprocess.run([sys.executable,"-O","-m","mcp_contract.digital_twin","--sb11-root",d],capture_output=True,text=True,timeout=10)
             self.assertEqual(r.returncode,2)
             self.assertIn("optimization disables browser assertions",r.stderr)
+
+
+class CaptureEvidenceVerificationTest(unittest.TestCase):
+    def test_requires_exactly_one_capture_clone_pass(self):
+        from mcp_contract.digital_twin import verify_capture_output
+        self.assertEqual(verify_capture_output("CAPTURE_CLONE_E2E_PASS"), 1)
+        for value in ("", "CAPTURE_CLONE_E2E_PASS\nCAPTURE_CLONE_E2E_PASS",
+                      "FAIL CAPTURE_CLONE_E2E_PASS"):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                verify_capture_output(value)
+
+
+class PersistentComposerEvidenceVerificationTest(unittest.TestCase):
+    def test_requires_exactly_one_persistent_composer_pass(self):
+        from mcp_contract.digital_twin import verify_persistent_composer_output
+        self.assertEqual(verify_persistent_composer_output("PERSISTENT_COMPOSER_TWIN_PASS"), 1)
+        for value in ("", "PERSISTENT_COMPOSER_TWIN_PASS\nPERSISTENT_COMPOSER_TWIN_PASS",
+                      "FAIL PERSISTENT_COMPOSER_TWIN_PASS"):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                verify_persistent_composer_output(value)
+
+
+class CheckoutIsolationTest(unittest.TestCase):
+    def test_sibling_candidates_allowed_nested_and_identical_rejected(self):
+        from mcp_contract.digital_twin import validate_checkout_roots
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            mcp, sb11 = root / "mcp", root / "sb11"
+            mcp.mkdir(); sb11.mkdir()
+            validate_checkout_roots(mcp, sb11)
+            for left, right in ((mcp, mcp), (mcp, mcp / "sb11"),
+                                (sb11 / "mcp", sb11)):
+                with self.subTest(left=left, right=right):
+                    with self.assertRaisesRegex(ValueError, "non-nested"):
+                        validate_checkout_roots(left, right)
+
+    def test_cli_rejects_nested_checkout_before_package_or_browser_setup(self):
+        import subprocess, sys
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            result = subprocess.run([sys.executable, "-m", "mcp_contract.digital_twin",
+                                     "--mcp-root", str(root), "--sb11-root", str(root / "sb11")],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("non-nested", result.stderr)

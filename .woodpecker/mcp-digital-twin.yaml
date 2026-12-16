@@ -1,0 +1,103 @@
+# IONOS Woodpecker: real MCP <-> private SB11 browser Digital Twin.
+# One exact-pair qualification per PR/main push/manual run; three independent
+# repetitions on the dedicated nightly cron. No GitHub-hosted runner minutes.
+# Configure repo secret sb11_deploy_key as a read-only SB11 deploy key.
+when:
+  - event: pull_request
+  - event: manual
+  - event: cron
+    cron: mcp-digital-twin-nightly
+  - event: push
+    branch: main
+
+labels:
+  pool: cpu
+
+steps:
+  - name: real-mcp-sb11-digital-twin
+    image: mcr.microsoft.com/playwright/python:v1.58.0-noble
+    environment:
+      PIP_CACHE_DIR: /tmp/mcp-digital-twin-pip
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      SB11_DEPLOY_KEY:
+        from_secret: sb11_deploy_key
+    commands:
+      - |
+        set -eu
+        test "$(git rev-parse HEAD)" = "${CI_COMMIT_SHA:?Woodpecker must provide the exact MCP commit SHA}"
+        test -n "${SB11_DEPLOY_KEY:-}" || {
+          echo "Missing Woodpecker repo secret sb11_deploy_key (read-only deploy key for Aimino-Tech/sb_011_chatgpt-tool-suite-hardened)." >&2
+          exit 1
+        }
+        apt-get update -qq
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git openssh-client openssl ca-certificates util-linux >/dev/null
+        rm -rf /var/lib/apt/lists/*
+
+        # Until SB11 PR #110 is merged, use its bounded recovery-test branch.
+        # Set the Woodpecker repository variable SB11_REF=main after that merge.
+        SB11_REF="${SB11_REF:-qa/mcp-recovery-e2e-bounded-20261214-v2}"
+        case "$SB11_REF" in ""|-*) echo "Invalid SB11_REF" >&2; exit 2 ;; esac
+
+        case "${CI_PIPELINE_EVENT:-push}" in
+          cron) repetitions=3 ;;
+          *) repetitions="${MCP_TWIN_REPETITIONS:-1}" ;;
+        esac
+        case "$repetitions" in
+          1|3) ;;
+          *) echo "MCP_TWIN_REPETITIONS must be 1 or 3" >&2; exit 2 ;;
+        esac
+
+        rm -rf /tmp/sb11
+        key_file="$(mktemp)"
+        known_hosts="$(mktemp)"
+        cleanup() { rm -f "$key_file" "$known_hosts"; unset GIT_SSH_COMMAND SB11_DEPLOY_KEY; }
+        trap cleanup EXIT
+        printf '%s\n' "$SB11_DEPLOY_KEY" > "$key_file"
+        chmod 600 "$key_file"
+        # GitHub's published ED25519 host key, pinned from api.github.com/meta.
+        printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$known_hosts"
+        export GIT_SSH_COMMAND="ssh -i $key_file -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known_hosts -o HostKeyAlgorithms=ssh-ed25519 -o BatchMode=yes"
+
+        git clone --quiet --depth=1 --no-checkout git@github.com:Aimino-Tech/sb_011_chatgpt-tool-suite-hardened.git /tmp/sb11
+        git -C /tmp/sb11 fetch --quiet --depth=1 origin "$SB11_REF"
+        git -C /tmp/sb11 checkout --quiet --detach FETCH_HEAD
+        SB11_SHA="$(git -C /tmp/sb11 rev-parse HEAD)"
+        unset GIT_SSH_COMMAND SB11_DEPLOY_KEY
+        rm -f "$key_file" "$known_hosts"
+        trap - EXIT
+
+        evidence="$PWD/artifacts/digital-twin/$CI_COMMIT_SHA/${CI_PIPELINE_NUMBER:-manual}-$(date -u +%Y%m%dT%H%M%SZ)"
+        mkdir -p "$(dirname "$evidence")"
+        lock_key="$(printf '%s:%s' "$CI_COMMIT_SHA" "$SB11_SHA" | sha256sum | cut -d' ' -f1)"
+        lock_file="/tmp/mcp-digital-twin-$lock_key.lock"
+        exec 9>"$lock_file"
+        flock -n 9 || { echo "Another MCP Digital Twin run is active for this exact commit pair." >&2; exit 75; }
+
+        echo "MCP_DIGITAL_TWIN_SUBJECT mcp=$CI_COMMIT_SHA sb11=$SB11_SHA repetitions=$repetitions"
+        echo "MCP_DIGITAL_TWIN_EVIDENCE=$evidence"
+        gate_status=0
+        set +e
+        python3 -m mcp_contract.qa_local_gate \
+          --mcp-root "$PWD" \
+          --sb11-root /tmp/sb11 \
+          --mcp-ref "$CI_COMMIT_SHA" \
+          --sb11-ref "$SB11_SHA" \
+          --evidence-dir "$evidence" \
+          --repetitions "$repetitions"
+        gate_status=$?
+        set -e
+
+        # Woodpecker retains build logs; print the exact aggregate receipt and
+        # bounded tails of every phase log so evidence survives the container.
+        if [ -f "$evidence/qualification.json" ]; then
+          echo "MCP_DIGITAL_TWIN_QUALIFICATION_RECEIPT"
+          cat "$evidence/qualification.json"
+        fi
+        if [ -d "$evidence" ]; then
+          find "$evidence" -type f -name '*.log' -print | sort | while IFS= read -r log; do
+            echo "MCP_DIGITAL_TWIN_LOG $log"
+            tail -n 80 "$log"
+          done
+        fi
+        exit "$gate_status"

@@ -22,6 +22,26 @@ from mcp_contract.local.suite import TOOLS_LOCAL
 from mcp_contract.local.snapshot import NAMES as EXPORT_TOOLS
 
 
+# Browser phases have distinct, explicit budgets. The native multi-chat probe is
+# intentionally the longest; a dormant service-worker or browser lifecycle wait
+# must not consume the old generic 10-minute subprocess budget.
+BROWSER_STEP_TIMEOUTS = {
+    "tests/mcp_native_browser_probe.py": 480,
+    "tests/mcp_browser_recovery_e2e.py": 180,
+    "tests/mcp_browser_capacity_e2e.py": 300,
+    "tests/mcp_browser_streaming_e2e.py": 300,
+    "tests/browser_capture_clone_e2e.py": 180,
+    "tests/browser_persistent_composer_e2e.py": 240,
+}
+
+
+def browser_step_timeout(script):
+    try:
+        return BROWSER_STEP_TIMEOUTS[script]
+    except KeyError as exc:
+        raise ValueError(f"No explicit Digital Twin timeout configured for {script}") from exc
+
+
 def run_step(command, cwd, evidence, *, env=None, timeout=600):
     print("RUN", " ".join(map(str, command)), flush=True)
     with evidence.open("x", encoding="utf-8") as log:
@@ -93,6 +113,30 @@ def verify_streaming_output(output, version):
     return len(re.findall(r"^PASS ", output, re.M))
 
 
+def verify_capture_output(output):
+    """Require the provider-toolbar clone regression to complete exactly once."""
+    marker = "CAPTURE_CLONE_E2E_PASS"
+    if output.splitlines().count(marker) != 1:
+        raise RuntimeError("Missing or duplicate browser capture-clone PASS")
+    return len(re.findall(r"^PASS ", output, re.M)) or 1
+
+
+def verify_persistent_composer_output(output):
+    """Require the bounded Persistent composer lifecycle/UI regression."""
+    marker = "PERSISTENT_COMPOSER_TWIN_PASS"
+    if output.splitlines().count(marker) != 1:
+        raise RuntimeError("Missing or duplicate Persistent composer Digital Twin PASS")
+    return len(re.findall(r"^PASS ", output, re.M)) or 1
+
+
+def validate_checkout_roots(mcp_root, sb11_root):
+    """Keep the two independently versioned candidates out of each other."""
+    mcp_root, sb11_root = mcp_root.resolve(), sb11_root.resolve()
+    if (mcp_root == sb11_root or mcp_root in sb11_root.parents
+            or sb11_root in mcp_root.parents):
+        raise ValueError("MCP and SB11 source checkouts must be separate, non-nested directories")
+
+
 def source_identity(root):
     # The Git revision alone is insufficient for a dirty development checkout.
     # Record the exact source changes, excluding only generated output paths.
@@ -131,6 +175,10 @@ def main(argv=None):
                         help="Fresh evidence directory (default: unique run directory)")
     args = parser.parse_args(argv)
     sb11, mcp_root = args.sb11_root.resolve(), args.mcp_root.resolve()
+    try:
+        validate_checkout_roots(mcp_root, sb11)
+    except ValueError as exc:
+        parser.error(str(exc))
     from datetime import datetime, timezone
     evidence = (args.evidence_dir or Path("artifacts/mcp-twin") /
                 datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")).resolve()
@@ -142,6 +190,8 @@ def main(argv=None):
                 sb11 / "tests/mcp_browser_recovery_e2e.py",
                 sb11 / "tests/mcp_browser_capacity_e2e.py",
                 sb11 / "tests/mcp_browser_streaming_e2e.py",
+                sb11 / "tests/browser_capture_clone_e2e.py",
+                sb11 / "tests/browser_persistent_composer_e2e.py",
                 sb11 / "tests/fixtures/chatgpt-queue.html",
                 sb11 / "tools/build_store.py",
                 mcp_root / "mcp_contract/local/server.py")
@@ -202,7 +252,8 @@ def main(argv=None):
         save()
         def browser_step(script, log, env):
             verify_package(package, result["package_sha256"])
-            output = run_step([sys.executable, script], sb11, log, env=env)
+            timeout = browser_step_timeout(script)
+            output = run_step([sys.executable, script], sb11, log, env=env, timeout=timeout)
             verify_package(package, result["package_sha256"])
             return output
         env = os.environ.copy()
@@ -225,6 +276,10 @@ def main(argv=None):
                 receipt.update(capacity_checks=verify_capacity_output(capacity, version))
                 streaming = browser_step("tests/mcp_browser_streaming_e2e.py", evidence / f"streaming-{n}.log", env)
                 receipt.update(streaming_checks=verify_streaming_output(streaming, version))
+                capture = browser_step("tests/browser_capture_clone_e2e.py", evidence / f"capture-{n}.log", env)
+                receipt.update(capture_checks=verify_capture_output(capture))
+                persistent = browser_step("tests/browser_persistent_composer_e2e.py", evidence / f"persistent-{n}.log", env)
+                receipt.update(persistent_checks=verify_persistent_composer_output(persistent))
                 if {"mcp": source_identity(mcp_root), "sb11": source_identity(sb11)} != sources:
                     raise RuntimeError("Source changed during qualification")
                 receipt["status"] = "PASS"

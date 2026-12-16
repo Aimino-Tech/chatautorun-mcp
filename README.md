@@ -57,3 +57,7 @@ Verify the connection to my approved ChatGPT tab.
 <p align="center">
   <a href="LICENSE">MIT</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/Aimino-Tech/chatautorun-mcp/issues">Issues</a> · <a href="https://aimino.de/">Aimino</a>
 </p>
+
+## Quality and Digital Twin
+
+The primary CI gate is the real MCP ↔ SB11 Chromium Digital Twin on IONOS Woodpecker: one exact-pair qualification per pull request/main push and three independent runs on the configured nightly cron. It uses isolated browser profiles, the real native host and MCP transport, and preserves machine-verifiable receipts and logs. See [docs/digital-twin.md](docs/digital-twin.md) for coverage, local execution, Woodpecker setup and evidence rules. GitHub Actions remains a manual fallback only.
