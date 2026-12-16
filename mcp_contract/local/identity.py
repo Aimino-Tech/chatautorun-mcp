@@ -14,7 +14,11 @@ EXTENSION_ID = "dddpdehleflcpcdmecdoamdmkmgbkmhc"
 STORE_EXTENSION_ID = "mdfnoonpnelemjfahmdoalpikfjdlgpc"
 # Explicit compatibility for the previously verified Aimino internal unpack path.
 LEGACY_AIMINO_EXTENSION_ID = "edpdcopgonloboihpaejmfnkkikchdfj"
-AIMINO_BUILD_IDS = (EXTENSION_ID, STORE_EXTENSION_ID, LEGACY_AIMINO_EXTENSION_ID)
+LEGACY_AIMINO_BUILD_IDS = (EXTENSION_ID, STORE_EXTENSION_ID, LEGACY_AIMINO_EXTENSION_ID)
+# The v2.0.81 development unpacked build is path-derived (manifest has no
+# public key) and is valid only while loaded from this exact local directory.
+V2081_DEV_EXTENSION_ID = "kmjilpaaifcmbgbhogfojdhdejdenedb"
+AIMINO_BUILD_IDS = (*LEGACY_AIMINO_BUILD_IDS, V2081_DEV_EXTENSION_ID)
 
 def origin_for(extension_id):
     if not isinstance(extension_id, str) or not re.fullmatch(r"[a-p]{32}", extension_id):
@@ -28,9 +32,15 @@ def configured_origins(config):
             or any(not isinstance(o, str) or not re.fullmatch(r"chrome-extension://[a-p]{32}/", o) for o in origins)
             or len(set(origins)) != len(origins) or primary not in origins):
         raise ValueError("invalid extension origins")
-    # Multi-origin mode is only for the three exact approved Aimino identities.
-    if len(origins) != 1 and set(origins) != {origin_for(i) for i in AIMINO_BUILD_IDS}:
-        raise ValueError("unsupported multi-origin configuration")
+    # Accept the previous exact three-ID registration during migration and
+    # the current exact four-ID registration. Never accept arbitrary subsets.
+    if len(origins) != 1:
+        approved_sets = (
+            {origin_for(i) for i in LEGACY_AIMINO_BUILD_IDS},
+            {origin_for(i) for i in AIMINO_BUILD_IDS},
+        )
+        if set(origins) not in approved_sets:
+            raise ValueError("unsupported multi-origin configuration")
     return tuple(origins)
 
 

@@ -24,9 +24,9 @@ python3 -m venv .venv
 
 Run from the repository root. The installer registers the current-user native host and prints absolute executable paths and generic mcpServers configuration on current main. Merge the entry into your local MCP client configuration; preserve other settings. No administrator rights required. See [client-specific examples](../../docs/clients.md). For older preview releases, adapt the printed command array manually.
 
-Open the companion popup and select **Allow all chats** once for the current Chrome profile. Use `list_chats` to discover open, authorized conversations across ChatGPT, Dots, Muse and Gemini Agent. Pass the exact returned `conversation_id` for every job; do not infer IDs from tab titles. Restart your MCP client and list its MCP tools.
+Open the companion popup and select **Allow all chats** once for the current Chrome profile. This is profile-wide consent. For test-only work, call `list_chats(provider=..., conversation_id=...)` with the exact QA conversation so only that target is returned; omit `conversation_id` only when intentionally listing every authorized conversation for that provider. Restart your MCP client and list its MCP tools.
 
-Try: **Use SB11 to send "Reply with MCP WORKS only" to the selected conversation and return its answer.** Your MCP client should use `send_and_get_response` with the selected conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in Chrome and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
+Try: **Use SB11 to send "Reply with MCP WORKS only" to the selected test conversation on the chosen provider and return its answer.** Your MCP client should use `send_and_get_response` with the selected provider and exact conversation ID, a fresh request ID and a suitable timeout (for example 90 seconds). Verify one prompt in the matching provider tab and the corresponding returned text. Expected: `status=completed`, `answer=MCP WORKS`, `source=extension_dom`, `capture_method=visible_dom`, `verified_provider_response=false`.
 
 Use chatautorun-check status (from the virtual environment) to confirm gateway_connected=true, the selected conversation_id and can_submit=true. Expect `response_capture_available=true` and `can_read_responses=true` with the matching companion. `provider_connected=false` is normal because the answer comes from visible DOM capture, not a provider API.
 
@@ -42,27 +42,47 @@ Completion-only tools are also available when no answer text is needed. To updat
 
 See [tool examples and uninstall](../../docs/usage.md), [security](../../SECURITY.md) and [release checks](../../docs/release.md).
 
-### Aimino three-build compatibility (explicit local opt-in)
+### Aimino four-build compatibility (explicit local opt-in)
 
 The default installer remains pinned to the internal public-key identity
 `dddpdehleflcpcdmecdoamdmkmgbkmhc`. Aimino operators with the known Store
-build and the previously verified legacy unpacked build may explicitly opt in:
+build, previously verified legacy unpacked build, and the v2.0.81 QA unpacked
+build may explicitly opt in:
 
 ```sh
 chatautorun-install --opencode-v1 --replace --allow-aimino-builds
 ```
 
-This registers exactly the internal ID, Store ID `mdfnoonpnelemjfahmdoalpikfjdlgpc`
-and legacy unpacked ID `edpdcopgonloboihpaejmfnkkikchdfj`. The legacy ID is a
-path-derived compatibility identity, not a signing key. Use this mode only on
-an Aimino-managed computer with the verified local build. Unknown IDs and
-wildcards are rejected; one exclusive native host session is permitted at a
-time. Finish the current queue and disconnect local control before upgrading
-or replacing the registration. Reload the selected extension and explicitly
-enable the intended Chrome profile once; authorization is not inherited across
-builds. To return to the single pinned identity, disconnect then run the same
-installer without `--allow-aimino-builds`. Never clear browser storage for this
-migration. `chatautorun-check diagnose` lists the registered allowed IDs.
+This registers exactly the internal ID, Store ID `mdfnoonpnelemjfahmdoalpikfjdlgpc`,
+legacy unpacked ID `edpdcopgonloboihpaejmfnkkikchdfj`, and v2.0.81 development
+unpacked ID `kmjilpaaifcmbgbhogfojdhdejdenedb`. The legacy and v2.0.81 IDs are
+path-derived compatibility identities, not signing keys. The v2.0.81 ID is tied
+to `/home/xdn/Desktop/ChatAutoRun-DEV-v2.0.81-UNQUALIFIED`; moving that
+directory changes the unpacked ID. This is a local Aimino QA exception, not a
+claim that the v2.0.81 companion is release-qualified.
+
+For least privilege on that v2.0.81 profile, register only its exact origin:
+
+```sh
+chatautorun-install --extension-id kmjilpaaifcmbgbhogfojdhdejdenedb --allow-custom-extension-id --replace
+```
+
+That writes only `chrome-extension://kmjilpaaifcmbgbhogfojdhdejdenedb/` to the
+native-host `allowed_origins`. Use `--allow-aimino-builds` only when all four
+known Aimino IDs are intentionally needed. Unknown IDs and wildcards are
+rejected; there is one exclusive native host session at a time. Finish the
+current queue and disconnect local control before upgrading or replacing the
+registration. Reload the selected extension and explicitly enable the intended
+Chrome profile once; profile-wide chat consent is a separate explicit action
+and is not inherited across builds. To return to the single pinned identity,
+disconnect then run the installer without either opt-in flag. Never clear
+browser storage for this migration. `chatautorun-check diagnose` lists the
+registered allowed IDs. Existing three-ID registrations remain readable so
+they can be safely replaced by the four-ID compatibility registration. The
+live MCP catalog exposes `provider=chatgpt|muse|dots|gemini` on scoped and job
+tools; `list_chats` additionally accepts `all` and an optional exact
+`conversation_id`. A supplied provider must match the conversation or
+immutable job binding.
 
 ### Repeat an existing waiting queue item
 
