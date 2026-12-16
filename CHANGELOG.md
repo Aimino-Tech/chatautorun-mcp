@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.6 candidate
+
+- Resolve the installed `sb11-native` and `chatautorun-mcp` console entry points from the active installer directory, Python default/user scripts schemes, or PATH; validate both before mutating runtime registration.
+- Add Linux, pip-user, Windows `.exe`, missing-entrypoint and clean native-host install regression coverage.
+
+
 - Fix Dots conversation IDs containing `~` across MCP validation and tool schemas; add end-to-end regression coverage. Clarify ChatGPT, Dots, Muse and Gemini Agent as browser targets, distinct from MCP clients. Matching companion remains a separate prerequisite.
 
 - v0.2.4 package-only preview: correct case-sensitive MCP Registry ownership marker to io.github.Aimino-Tech/chatautorun-mcp; no runtime changes. Old PyPI distribution removed after migration.

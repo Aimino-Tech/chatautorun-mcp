@@ -20,6 +20,9 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install .
       - run: python -m unittest discover -s mcp_contract -v
+      - name: Clean venv install and start native host plus MCP server
+        if: runner.os == 'Linux'
+        run: python -m mcp_contract.qa_install_launcher
       - name: Real native CLI long-wait regression
         if: runner.os == 'Linux'
         run: python -m mcp_contract.qa_cli_wait
