@@ -8,6 +8,8 @@ from unittest.mock import patch
 from mcp_contract.local.identity import (
     EXTENSION_ID,
     EXTENSION_PUBLIC_KEY,
+    V2081_DEV_EXTENSION_ID,
+    AIMINO_BUILD_IDS,
     extension_id_from_public_key,
     resolve_extension_id,
 )
@@ -27,10 +29,21 @@ class ExtensionIdentityTests(unittest.TestCase):
         for stale in (
             "hedkpbfigojhkahiehaceollnimeaoaf",
             "lodbnoffnhiopealdakgchdgelfchpil",
+            V2081_DEV_EXTENSION_ID,
         ):
             with self.assertRaisesRegex(ValueError, EXTENSION_ID):
                 resolve_extension_id(stale)
             self.assertEqual(resolve_extension_id(stale, allow_custom=True), stale)
+
+    def test_v2081_dev_identity_is_explicitly_known_but_not_the_default(self):
+        self.assertIn(V2081_DEV_EXTENSION_ID, AIMINO_BUILD_IDS)
+        self.assertEqual(len(AIMINO_BUILD_IDS), 4)
+        with self.assertRaisesRegex(ValueError, EXTENSION_ID):
+            resolve_extension_id(V2081_DEV_EXTENSION_ID)
+        self.assertEqual(
+            resolve_extension_id(V2081_DEV_EXTENSION_ID, allow_custom=True),
+            V2081_DEV_EXTENSION_ID,
+        )
 
     def test_installer_writes_matching_native_host_allowlist(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -13,6 +13,12 @@ def schemas(tools):
     for t in tools:
         if t.name in SCOPED|JOB_TOOLS:
             t.inputSchema["properties"]["provider"]={"type":"string","enum":list(PROVIDERS)+(["all"] if t.name=="list_chats" else [])}
+            if t.name=="list_chats":
+                t.description += " Provider selection is explicit; optional conversation_id returns only that exact target. Omit conversation_id only when you intend to list every authorized chat for the selected provider."
+            elif t.name in JOB_TOOLS:
+                t.description += " Provider is derived from the immutable job binding; if supplied, it must match that binding."
+            else:
+                t.description += " Provider accepts chatgpt, muse, dots, or gemini; when omitted it is inferred from conversation_id (legacy calls default to ChatGPT)."
     return tools
 async def execute(adapter,actor,name,args,invoke):
     args=dict(args);explicit=args.pop("provider",None);conv=args.get("conversation_id")
@@ -26,7 +32,8 @@ async def execute(adapter,actor,name,args,invoke):
         chats=[]
         for c in v.get("chats",[]):
             actual=provider_of(c.get("conversation_id"))
-            if actual and c.get("provider",actual)==actual and (p=="all" or p==actual):
+            if (actual and c.get("provider",actual)==actual and (p=="all" or p==actual)
+                    and (conv is None or c.get("conversation_id")==conv)):
                 chats.append({**c,"provider":actual})
         return _response({**v,"chats":chats,"provider":p})
     if name in JOB_TOOLS:
