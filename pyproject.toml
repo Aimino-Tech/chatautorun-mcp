@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chatautorun-mcp"
 version = "0.2.5"
-description = "Open-source ChatGPT Web MCP server for local AI agents, prompt automation and response retrieval."
+description = "Open-source multi-provider browser MCP server for local AI agents, prompt automation and response retrieval (ChatGPT, Muse, Dots, Gemini)."
 readme = "README.pypi.md"
-keywords = ["mcp", "model-context-protocol", "chatgpt", "chatgpt-web", "ai-agents", "prompt-automation", "browser-automation", "local-first"]
+keywords = ["mcp", "model-context-protocol", "chatgpt", "chatgpt-web", "muse", "dots", "gemini", "multi-provider", "ai-agents", "prompt-automation", "browser-automation", "local-first"]
 classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Operating System :: Microsoft :: Windows", "Operating System :: POSIX :: Linux", "Topic :: Software Development :: Libraries"]
 
 requires-python = ">=3.11"

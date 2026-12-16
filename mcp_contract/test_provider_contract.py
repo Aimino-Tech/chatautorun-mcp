@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from mcp_contract.local import providers
+from mcp_contract.local import providers, suite
 from mcp_contract.gateway import _response
 
 class FakeQueue:
@@ -57,6 +57,33 @@ class ProviderContractTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.structuredContent["chats"][0]["provider"],provider)
         result=await providers.execute(adapter,"actor","list_chats",{"provider":"all"},invoke)
         self.assertEqual(len(result.structuredContent["chats"]),4)
+
+    async def test_list_chats_can_filter_to_one_exact_test_conversation(self):
+        chats=[{"conversation_id":"chat-1"},{"conversation_id":"muse|c1"},{"conversation_id":"dots|u~t"},{"conversation_id":"gemini|c1"}]
+        adapter=SimpleNamespace(bridge=FakeBridge(chats))
+        async def invoke(name,args): return _response({"ok":True,"chats":chats})
+        result=await providers.execute(adapter,"actor","list_chats",{"provider":"muse","conversation_id":"muse|c1"},invoke)
+        self.assertEqual(result.structuredContent["provider"],"muse")
+        self.assertEqual([c["conversation_id"] for c in result.structuredContent["chats"]],["muse|c1"])
+
+    async def test_list_chats_rejects_provider_mismatch_before_listing(self):
+        calls=[]
+        async def invoke(name,args): calls.append(name); return _response({"ok":True,"chats":[]})
+        result=await providers.execute(None,"actor","list_chats",{"provider":"gemini","conversation_id":"muse|c1"},invoke)
+        self.assertEqual(result.structuredContent["error"],"PROVIDER_MISMATCH")
+        self.assertEqual(calls,[])
+
+    def test_live_tool_schemas_advertise_all_providers_and_exact_chat_filter(self):
+        tools={t.name:t for t in providers.schemas(suite.catalog())}
+        expected=["chatgpt","muse","dots","gemini"]
+        for name, tool in tools.items():
+            enum=tool.inputSchema["properties"]["provider"]["enum"]
+            self.assertEqual(enum,expected+(["all"] if name=="list_chats" else []),name)
+            self.assertIn("provider",tool.description.lower(),name)
+        listing=tools["list_chats"]
+        self.assertIn("conversation_id",listing.inputSchema["properties"])
+        self.assertNotIn("conversation_id", listing.inputSchema.get("required", []))
+        self.assertIn("provider=all",listing.description)
 
     async def test_provider_identity_parser_is_exact(self):
         self.assertEqual([providers.provider_of(x) for x in ("chat-1","muse|c1","dots|u~t","gemini|c1")],list(providers.PROVIDERS))
