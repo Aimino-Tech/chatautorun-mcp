@@ -43,6 +43,7 @@ def main():
     group.add_argument("--socket",type=Path)
     group.add_argument("--runtime",type=Path)
     p.add_argument("--actor",default="local-owner")
+    p.add_argument("--provider",choices=["chatgpt","muse","dots","gemini","all"])
     sub=p.add_subparsers(dest="operation")
     sub.add_parser("status").add_argument("--conversation")
     sub.add_parser("diagnose")
@@ -81,6 +82,7 @@ def main():
     elif operation in ("result","cancel"):args={"job_id":a.job_id}
     if operation in ("wait","send-wait") and not 1 <= a.seconds <= WAIT_LIMITS[tools[operation]]:
         p.error(f"--seconds must be between 1 and {WAIT_LIMITS[tools[operation]]}")
+    if a.provider:args["provider"]=a.provider
     r=asyncio.run(call(a.socket or a.runtime or default_runtime(),a.actor,tools[operation],args,a.socket is None))
     print(json.dumps(r,ensure_ascii=False,indent=2))
     return 0 if r.get("ok") is True and (operation!="status" or r.get("gateway_connected") is True) else 1
